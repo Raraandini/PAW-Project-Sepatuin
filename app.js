@@ -4,6 +4,7 @@ const path = require('path');
 const config = require('./config/config');
 const logger = require('./middlewares/logger');
 const apiRoutes = require('./routes/apiRoutes');
+const chatRoutes = require('./routes/chat.routes');
 const webRoutes = require('./routes/webRoutes');
 const { initDatabase } = require('./models/db_model');
 
@@ -21,6 +22,9 @@ app.locals.chatbaseId = config.chatbaseId;
 app.use(logger);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Endpoint chat AI ada di routes/chat.routes.js
+app.use('/api/chat', chatRoutes);
 
 // Semua endpoint API ada di routes/apiRoutes.js
 app.use('/api', apiRoutes);
