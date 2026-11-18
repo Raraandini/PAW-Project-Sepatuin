@@ -5,6 +5,7 @@ const config = require('./config/config');
 const logger = require('./middlewares/logger');
 const apiRoutes = require('./routes/apiRoutes');
 const webRoutes = require('./routes/webRoutes');
+const { initDatabase } = require('./models/db_model');
 
 const app = express();
 
@@ -44,6 +45,16 @@ app.use((err, req, res, next) => {
   res.status(500).send('Terjadi kesalahan di server');
 });
 
-app.listen(3000, () => {
-  console.log('Server berjalan di http://localhost:3000');
-});
+async function startServer() {
+  try {
+    await initDatabase();
+    app.listen(config.port, () => {
+      console.log(`Server berjalan di http://localhost:${config.port}`);
+    });
+  } catch (err) {
+    console.error('Gagal menjalankan server:', err.message);
+    process.exit(1);
+  }
+}
+
+startServer();

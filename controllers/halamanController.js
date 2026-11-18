@@ -2,12 +2,17 @@
 const Produk = require('../models/produkModel');
 const formatRupiah = require('../utils/formatRupiah');
 
-exports.beranda = (req, res) => {
-  res.render('homepage', {
-    title: 'Sepatuin - Toko Sepatu dengan AI Chatbot',
-    produk: Produk.getAll(), // data berasal dari Model (backend)
-    formatRupiah,
-  });
+exports.beranda = async (req, res, next) => {
+  try {
+    const produk = await Produk.getAll(); // data berasal dari MySQL -> JSON
+    res.render('homepage', {
+      title: 'Sepatuin - Toko Sepatu dengan AI Chatbot',
+      produk,
+      formatRupiah,
+    });
+  } catch (err) {
+    next(err);
+  }
 };
 
 exports.infoJurnal = (req, res) => {

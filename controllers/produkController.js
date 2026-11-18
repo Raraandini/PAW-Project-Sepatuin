@@ -1,4 +1,4 @@
-// Controller: alur request produk -> ambil/ubah data di Model -> kirim response
+// Controller: alur request produk -> ambil/ubah data di Model (MySQL) -> kirim response JSON
 const Produk = require('../models/produkModel');
 
 function handleError(res, err) {
@@ -13,23 +13,24 @@ function parseId(raw) {
 }
 
 // GET /api/produk
-exports.getAllProduk = (req, res) => {
+exports.getAllProduk = async (req, res) => {
   try {
-    res.json(Produk.getAll());
+    const items = await Produk.getAll();
+    res.json(items);
   } catch (err) {
     handleError(res, err);
   }
 };
 
 // GET /api/produk/:id
-exports.getProdukById = (req, res) => {
+exports.getProdukById = async (req, res) => {
   try {
     const id = parseId(req.params.id);
     if (id === null) {
       return res.status(400).json({ status: 'error', message: 'ID harus berupa angka' });
     }
 
-    const item = Produk.getById(id);
+    const item = await Produk.getById(id);
     if (!item) {
       return res.status(404).json({ status: 'error', message: 'Produk tidak ditemukan' });
     }
@@ -40,14 +41,14 @@ exports.getProdukById = (req, res) => {
 };
 
 // POST /api/produk
-exports.createProduk = (req, res) => {
+exports.createProduk = async (req, res) => {
   try {
     const { nama, kategori, harga } = req.body;
     if (!nama || !kategori || harga === undefined) {
       return res.status(400).json({ status: 'error', message: 'nama, kategori, dan harga wajib diisi' });
     }
 
-    const item = Produk.create(req.body);
+    const item = await Produk.create(req.body);
     res.status(201).json({ status: 'ok', message: 'Berhasil dibuat', data: item });
   } catch (err) {
     handleError(res, err);
@@ -55,14 +56,14 @@ exports.createProduk = (req, res) => {
 };
 
 // PUT /api/produk/:id
-exports.updateProduk = (req, res) => {
+exports.updateProduk = async (req, res) => {
   try {
     const id = parseId(req.params.id);
     if (id === null) {
       return res.status(400).json({ status: 'error', message: 'ID harus berupa angka' });
     }
 
-    const item = Produk.update(id, req.body);
+    const item = await Produk.update(id, req.body);
     if (!item) {
       return res.status(404).json({ status: 'error', message: 'Produk tidak ditemukan' });
     }
@@ -73,14 +74,14 @@ exports.updateProduk = (req, res) => {
 };
 
 // DELETE /api/produk/:id
-exports.deleteProduk = (req, res) => {
+exports.deleteProduk = async (req, res) => {
   try {
     const id = parseId(req.params.id);
     if (id === null) {
       return res.status(400).json({ status: 'error', message: 'ID harus berupa angka' });
     }
 
-    const ok = Produk.remove(id);
+    const ok = await Produk.remove(id);
     if (!ok) {
       return res.status(404).json({ status: 'error', message: 'Produk tidak ditemukan' });
     }
