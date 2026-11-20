@@ -14,7 +14,6 @@ Sepatuin adalah aplikasi manajemen produk sepatu berbasis web. Aplikasi ini diba
 ## Teknologi
 
 - [Node.js](https://nodejs.org/) dan [Express](https://expressjs.com/)
-- [Sequelize](https://sequelize.org/) ORM
 - [MySql2](https://www.mysql2.org/)
 - [EJS](https://ejs.co/) sebagai view engine
 - [express-session](https://www.npmjs.com/package/express-session) untuk manajemen session
