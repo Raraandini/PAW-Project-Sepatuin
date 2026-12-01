@@ -1,8 +1,13 @@
 // tests/unit/controllers/produkController.test.js
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import produkController from '../../../controllers/produkController';
-import Produk from '../../../models/produkModel';
+import { createRequire } from 'module';
 import { sampleProducts, newProductPayload } from '../../fixtures/products';
+
+// Gunakan require (CommonJS) agar vi.spyOn(Produk, ...) memodifikasi objek module.exports
+// yang sama dengan yang dipakai oleh controllers/produkController.js (mencegah koneksi DB asli)
+const require = createRequire(import.meta.url);
+const produkController = require('../../../controllers/produkController');
+const Produk = require('../../../models/produkModel');
 
 function createMockRes() {
   const res = {};

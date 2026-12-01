@@ -1,10 +1,15 @@
 // tests/integration/products.test.js
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { createRequire } from 'module';
 import express from 'express';
 import request from 'supertest';
-import apiRoutes from '../../routes/apiRoutes';
-import Produk from '../../models/produkModel';
 import { sampleProducts, newProductPayload } from '../fixtures/products';
+
+// Gunakan require (CommonJS) agar vi.spyOn(Produk, ...) bekerja pada module.exports yang sama
+// dengan yang di-require oleh routes/apiRoutes.js dan controllers/produkController.js
+const require = createRequire(import.meta.url);
+const apiRoutes = require('../../routes/apiRoutes');
+const Produk = require('../../models/produkModel');
 
 function buildTestApp() {
   const app = express();

@@ -1,8 +1,13 @@
 // tests/unit/services/gemini.service.test.js
 import { describe, it, expect, vi } from 'vitest';
-import geminiService from '../../../services/gemini.service';
-import Produk from '../../../models/produkModel';
+import { createRequire } from 'module';
 import { sampleProducts } from '../../fixtures/products';
+
+// Gunakan require (CommonJS) agar vi.spyOn mengarah ke objek module.exports yang sama
+// dengan yang di-require di dalam services/gemini.service.js
+const require = createRequire(import.meta.url);
+const geminiService = require('../../../services/gemini.service');
+const Produk = require('../../../models/produkModel');
 
 describe('Unit Test: gemini.service', () => {
   it('buildSystemInstruction menyertakan daftar produk dari database', async () => {

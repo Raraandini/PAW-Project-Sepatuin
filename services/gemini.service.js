@@ -82,4 +82,5 @@ async function generateChatReply(userMessage) {
   return reply;
 }
 
-module.exports = { generateChatReply };
+// Export buildSystemInstruction juga agar bisa diuji langsung pada unit test
+module.exports = { buildSystemInstruction, generateChatReply };
