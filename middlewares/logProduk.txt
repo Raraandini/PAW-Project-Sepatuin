@@ -14,3 +14,6 @@
 [2026-11-20T13:16:19.049Z] GET /api/produk/%225%22 "Produk response: 400"
 [2026-11-20T13:16:51.981Z] GET /api/produk/5 "Produk response: 304"
 [2026-11-20T13:16:59.296Z] GET /api/produk/%225%22 "Produk response: 400"
+[2026-12-01T09:35:05.798Z] GET /api/produk/7/komentar "Produk response: 200"
+[2026-12-01T09:35:14.818Z] POST /api/produk/7/komentar "Produk response: 201"
+[2026-12-01T09:35:14.832Z] GET /api/produk/7/komentar "Produk response: 200"
