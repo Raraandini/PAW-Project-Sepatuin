@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const LOG_TARGETS = [
+    { prefix: '/api/komentar', file: 'logKomentar.txt', label: 'Komentar' },
   { prefix: '/api/chat', file: 'logChat.txt', label: 'Chat' },
   { prefix: '/api/produk', file: 'logProduk.txt', label: 'Produk' },
   { prefix: '/api/status', file: 'logStatus.txt', label: 'Status' },

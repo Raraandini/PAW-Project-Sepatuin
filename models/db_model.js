@@ -70,9 +70,47 @@ const Produk = sequelize.define(
   }
 );
 
+// menambahkan tabel komentar
+const Komentar = sequelize.define(
+  'Komentar',
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    produk_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    nama: {
+      type: DataTypes.STRING(50),
+      allowNull: false,
+      defaultValue: 'Anonim',
+    },
+    isi: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW,
+    },
+  },
+  {
+    tableName: 'komentar',
+    timestamps: false,
+  }
+);
+
 // Relasi: Satu Kategori punya banyak Produk, satu Produk milik satu Kategori
 Kategori.hasMany(Produk, { foreignKey: 'kategori_id' });
 Produk.belongsTo(Kategori, { foreignKey: 'kategori_id', onDelete: 'RESTRICT' });
+
+// Satu Produk punya banyak Komentar,jika produk dihapus, komentar terkait juga dihapus
+Produk.hasMany(Komentar, { foreignKey: 'produk_id', onDelete: 'CASCADE' });
+Komentar.belongsTo(Produk, { foreignKey: 'produk_id', onDelete: 'CASCADE' });
 
 // Buat database jika belum ada (berguna saat teammate baru clone & start Laragon/MariaDB)
 async function ensureDatabaseExists() {
@@ -195,4 +233,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { initDatabase, createTables, insertData, Kategori, Produk, sequelize };
+module.exports = { initDatabase, createTables, insertData, Kategori, Produk, Komentar, sequelize };

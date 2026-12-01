@@ -189,6 +189,31 @@
     </div>
   </div>
 
+  <!-- [KOMENTAR] MODAL KOMENTAR PRODUK -->
+  <div class="modal fade" id="modalKomentar" tabindex="-1" aria-labelledby="judulKomentar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="judulKomentar">Komentar</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body">
+          <form id="formKomentar" class="mb-3">
+            <div class="mb-2">
+              <textarea name="isi" class="form-control form-control-sm" rows="2" placeholder="Tulis komentar..." maxlength="500" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" id="btnKirimKomentar">Kirim</button>
+          </form>
+
+          <div id="daftarKomentar" class="d-flex flex-column gap-2"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
   <!-- KOLEKSI -->
   <section id="koleksi" class="container pb-5">
     <h2 class="h4 mb-1">Koleksi terpopuler</h2>
@@ -224,8 +249,16 @@
                 </p>
               </div>
 
-              <div class="card-footer bg-white border-0 pb-3">
+              <div class="card-footer bg-white border-0 pb-3 d-grid gap-2">
                 <button type="button" class="btn btn-outline-primary w-100">Tambah ke keranjang</button>
+                <!-- [KOMENTAR] tombol buka komentar produk -->
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary w-100 btn-komentar"
+                  data-id="<%= p.id %>"
+                  data-nama="<%= p.nama %>">
+                  Komentar
+                </button>
               </div>
 
             </div>
@@ -462,6 +495,137 @@
     });
 
     formProduk.addEventListener('submit', kirimProduk);
+
+    // [KOMENTAR] Komentar per produk
+    const modalKomentarEl = document.getElementById('modalKomentar');
+    const judulKomentar = document.getElementById('judulKomentar');
+    const formKomentar = document.getElementById('formKomentar');
+    const daftarKomentar = document.getElementById('daftarKomentar');
+    const btnKirimKomentar = document.getElementById('btnKirimKomentar');
+
+    let komentarProdukId = null;
+
+    // Render satu komentar (pakai textContent agar aman dari XSS)
+    function buatItemKomentar(k) {
+      const item = document.createElement('div');
+      item.className = 'border rounded p-2 small';
+
+      const header = document.createElement('div');
+      header.className = 'd-flex justify-content-between align-items-start';
+
+      const info = document.createElement('div');
+      const waktu = document.createElement('span');
+      waktu.className = 'text-muted';
+      waktu.textContent = new Date(k.createdAt).toLocaleString('id-ID');
+      info.appendChild(waktu);
+
+      const btnHapus = document.createElement('button');
+      btnHapus.type = 'button';
+      btnHapus.className = 'btn btn-link btn-sm text-danger p-0 btn-hapus-komentar';
+      btnHapus.dataset.id = k.id;
+      btnHapus.textContent = 'Hapus';
+
+      header.appendChild(info);
+      header.appendChild(btnHapus);
+
+      const isi = document.createElement('div');
+      isi.className = 'mt-1';
+      isi.style.whiteSpace = 'pre-wrap';
+      isi.textContent = k.isi;
+
+      item.appendChild(header);
+      item.appendChild(isi);
+      return item;
+    }
+
+    function tampilPesanKomentar(teks) {
+      daftarKomentar.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = 'text-muted small mb-0';
+      p.textContent = teks;
+      daftarKomentar.appendChild(p);
+    }
+
+    // Ambil komentar dari GET /api/produk/:id/komentar
+    async function muatKomentar() {
+      tampilPesanKomentar('Memuat komentar...');
+      try {
+        const response = await fetch(`${API}/${encodeURIComponent(komentarProdukId)}/komentar`);
+        const hasil = await response.json();
+        if (!response.ok) throw new Error(hasil.message || 'Gagal memuat komentar');
+
+        if (hasil.length === 0) {
+          tampilPesanKomentar('Belum ada komentar. Jadilah yang pertama!');
+          return;
+        }
+        daftarKomentar.innerHTML = '';
+        hasil.forEach((k) => daftarKomentar.appendChild(buatItemKomentar(k)));
+      } catch (error) {
+        tampilPesanKomentar(error.message);
+      }
+    }
+
+    function bukaKomentar(btn) {
+      komentarProdukId = btn.dataset.id;
+      judulKomentar.textContent = 'Komentar: ' + btn.dataset.nama;
+      formKomentar.reset();
+      bootstrap.Modal.getOrCreateInstance(modalKomentarEl).show();
+      muatKomentar();
+    }
+
+    // Kirim komentar lewat POST /api/produk/:id/komentar
+    async function kirimKomentar(e) {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(formKomentar).entries());
+
+      btnKirimKomentar.disabled = true;
+      btnKirimKomentar.textContent = 'Mengirim...';
+
+      try {
+        const response = await fetch(`${API}/${encodeURIComponent(komentarProdukId)}/komentar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const hasil = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(hasil.message || 'Gagal menambahkan komentar');
+
+        formKomentar.reset();
+        await muatKomentar();
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        btnKirimKomentar.disabled = false;
+        btnKirimKomentar.textContent = 'Kirim';
+      }
+    }
+
+    // Hapus komentar lewat DELETE /api/komentar/:id
+    async function hapusKomentar(id) {
+      if (!confirm('Hapus komentar ini?')) return;
+      try {
+        const response = await fetch(`/api/komentar/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        const hasil = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(hasil.message || 'Gagal menghapus komentar');
+        await muatKomentar();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    formKomentar.addEventListener('submit', kirimKomentar);
+
+    document.addEventListener('click', function (e) {
+      const btnKomentar = e.target.closest('.btn-komentar');
+      if (btnKomentar) {
+        bukaKomentar(btnKomentar);
+        return;
+      }
+      const btnHapusKomentar = e.target.closest('.btn-hapus-komentar');
+      if (btnHapusKomentar) {
+        hapusKomentar(btnHapusKomentar.dataset.id);
+      }
+    });
 
     // Chatbox UI + koneksi ke POST /api/chat
     const chatboxToggle = document.getElementById('chatboxToggle');
