@@ -1,2 +1,5 @@
 /node_modules
 .env
+/middlewares/logChat.txt
+/middlewares/logProduk.txt
+/middlewares/logStatus.txt
