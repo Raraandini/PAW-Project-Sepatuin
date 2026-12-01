@@ -1,9 +1,9 @@
-const db = require('./config/db');
+const sequelize = require('./config/db');
 
 async function testConnection() {
   try {
-    const [rows] = await db.query('SELECT 1 + 1 AS result');
-    console.log('Berhasil terhubung ke MySQL database!');
+    await sequelize.authenticate();
+    console.log('Berhasil terhubung ke MySQL database via Sequelize!');
     process.exit(0);
   } catch (error) {
     console.error('Gagal terhubung ke MySQL:', error.message);
