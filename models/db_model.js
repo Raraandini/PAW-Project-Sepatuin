@@ -138,9 +138,23 @@ async function ensureDatabaseExists() {
   }
 }
 
+// Pastikan kolom rating tersedia di tabel komentar (aman untuk database lama)
+async function ensureKomentarRatingColumn() {
+  const queryInterface = sequelize.getQueryInterface();
+  const tableDesc = await queryInterface.describeTable('komentar');
+  if (!tableDesc.rating) {
+    await queryInterface.addColumn('komentar', 'rating', {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 5,
+    });
+  }
+}
+
 // Buat tabel otomatis jika belum ada menggunakan Sequelize sync
 async function createTables() {
   await sequelize.sync();
+  await ensureKomentarRatingColumn();
 }
 
 // Isi data awal hanya jika tabel masih kosong (aman dijalankan berulang kali)
