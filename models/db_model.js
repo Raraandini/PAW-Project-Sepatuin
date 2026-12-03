@@ -88,6 +88,11 @@ const Komentar = sequelize.define(
       allowNull: false,
       defaultValue: 'Anonim',
     },
+    rating: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 5,
+    },
     isi: {
       type: DataTypes.TEXT,
       allowNull: false,

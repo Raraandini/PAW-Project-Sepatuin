@@ -40,7 +40,7 @@ exports.createKomentar = async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'ID harus berupa angka' });
     }
 
-    const { nama, isi } = req.body || {};
+    const { nama, isi, rating } = req.body || {};
     if (!isi || !String(isi).trim()) {
       return res.status(400).json({ status: 'error', message: 'Isi komentar wajib diisi' });
     }
@@ -51,7 +51,7 @@ exports.createKomentar = async (req, res) => {
       return res.status(404).json({ status: 'error', message: 'Produk tidak ditemukan' });
     }
 
-    const item = await Komentar.create(produkId, { nama, isi });
+    const item = await Komentar.create(produkId, { nama, isi, rating });
     res.status(201).json({ status: 'ok', message: 'Komentar berhasil ditambahkan', data: item });
   } catch (err) {
     handleError(res, err);

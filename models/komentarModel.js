@@ -7,6 +7,7 @@ function formatRow(row) {
     id: row.id,
     produk_id: row.produk_id,
     nama: row.nama,
+    rating: row.rating,
     isi: row.isi,
     createdAt: row.createdAt,
   };
@@ -28,10 +29,11 @@ async function getByProduk(produkId) {
 }
 
 // Tambah komentar baru pada produk
-async function create(produkId, { nama, isi }) {
+async function create(produkId, { nama, isi, rating }) {
   const created = await Komentar.create({
     produk_id: Number(produkId),
     nama: nama && String(nama).trim() ? String(nama).trim().slice(0, 50) : 'Anonim',
+    rating: Number(rating) || 5,
     isi: String(isi).trim(),
   });
   return formatRow(created);
