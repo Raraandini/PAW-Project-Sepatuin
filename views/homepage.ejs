@@ -223,8 +223,15 @@
 
   <!-- KOLEKSI -->
   <section id="koleksi" class="container pb-5">
-    <h2 class="h4 mb-1">Koleksi terpopuler</h2>
-    <p class="text-muted">Data produk di bawah ini dikirim dari backend (Model → Controller → EJS).</p>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h2 class="h4 mb-1">Koleksi terpopuler</h2>
+        <p class="text-muted mb-0">Data produk di bawah ini dikirim dari backend (Model → Controller → EJS).</p>
+      </div>
+      <button type="button" class="btn btn-outline-primary" id="btnBukaBandingkan">
+        Bandingkan Produk
+      </button>
+    </div>
 
     <% if (produk.length === 0) { %>
       <p>Belum ada produk.</p>
@@ -274,6 +281,38 @@
       </div>
     <% } %>
   </section>
+
+  <!-- MODAL BANDINGKAN PRODUK -->
+  <div class="modal fade" id="modalBandingkan" tabindex="-1" aria-labelledby="judulBandingkan" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-bandingkan-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title mb-0" id="judulBandingkan">Bandingkan Produk</h5>
+            <small class="text-muted" id="petunjukBandingkan">Pilih produk pertama untuk ditampilkan di sebelah kiri.</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnResetBandingkan">Reset</button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <span class="fw-semibold small text-uppercase text-muted">Daftar Produk</span>
+              <span class="badge text-bg-light border" id="indikatorSlotAktif">Mengisi: Produk 1 (Kiri)</span>
+            </div>
+            <div id="daftarPilihBandingkan" class="row g-2"></div>
+          </div>
+
+          <div class="row g-3" id="areaPerbandingan">
+            <div class="col-12 col-md-6" id="slotBandingKiri"></div>
+            <div class="col-12 col-md-6" id="slotBandingKanan"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
 </main>
 
@@ -342,6 +381,54 @@
     border-radius: 50%;
     background: #4ade80;
     display: inline-block;
+  }
+
+  .modal-bandingkan-dialog {
+    max-width: min(96vw, 1710px);
+  }
+  .banding-card {
+    background: #ffffff;
+    backdrop-filter: none;
+    border-radius: 14px;
+  }
+  .banding-card .list-group-item {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.98rem;
+  }
+  .banding-card:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  .banding-pilih-item {
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    background: #ffffff;
+  }
+  .banding-pilih-item:hover {
+    border-color: var(--brand-pink) !important;
+    background: #fff5f9;
+  }
+  .banding-pilih-item.is-selected {
+    border-color: var(--brand-pink) !important;
+    background: #fff0f6;
+  }
+  .banding-pilih-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .banding-img {
+    height: 270px;
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+  }
+  .banding-slot-kosong {
+    min-height: 420px;
+    border: 2px dashed #dee2e6;
+    border-radius: 14px;
+    background: #f8f9fa;
   }
 </style>
 
@@ -710,6 +797,329 @@
         chatboxInput.focus();
       }
     });
+
+    // Bandingkan Produk (Kiri vs Kanan di desktop, Atas vs Bawah di mobile)
+    const daftarProduk = <%- JSON.stringify(produk).replace(/</g, '\\u003c') %>;
+    const btnBukaBandingkan = document.getElementById('btnBukaBandingkan');
+    const modalBandingkanEl = document.getElementById('modalBandingkan');
+    const daftarPilihBandingkan = document.getElementById('daftarPilihBandingkan');
+    const slotBandingKiri = document.getElementById('slotBandingKiri');
+    const slotBandingKanan = document.getElementById('slotBandingKanan');
+    const petunjukBandingkan = document.getElementById('petunjukBandingkan');
+    const indikatorSlotAktif = document.getElementById('indikatorSlotAktif');
+    const btnResetBandingkan = document.getElementById('btnResetBandingkan');
+
+    let bandingKiriId = null;
+    let bandingKananId = null;
+    let slotAktif = 'kiri';
+
+    function formatRupiahClient(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function cariProdukById(id) {
+      return daftarProduk.find((item) => Number(item.id) === Number(id)) || null;
+    }
+
+    function tentukanSlotBerikutnya() {
+      if (!bandingKiriId) return 'kiri';
+      if (!bandingKananId) return 'kanan';
+      return slotAktif;
+    }
+
+    function renderDaftarPilihBandingkan() {
+      daftarPilihBandingkan.innerHTML = '';
+
+      if (daftarProduk.length < 2) {
+        const info = document.createElement('div');
+        info.className = 'col-12';
+        info.innerHTML = '<div class="alert alert-warning mb-0 small">Minimal butuh 2 produk untuk melakukan perbandingan.</div>';
+        daftarPilihBandingkan.appendChild(info);
+        return;
+      }
+
+      daftarProduk.forEach((p) => {
+        const col = document.createElement('div');
+        col.className = 'col-12 col-sm-6 col-lg-4';
+
+        const isKiri = Number(bandingKiriId) === Number(p.id);
+        const isKanan = Number(bandingKananId) === Number(p.id);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-100 text-start border rounded-3 p-2 d-flex align-items-center gap-2 banding-pilih-item' + (isKiri || isKanan ? ' is-selected' : '');
+        btn.dataset.id = p.id;
+
+        if (p.gambar) {
+          const img = document.createElement('img');
+          img.src = p.gambar;
+          img.alt = p.nama;
+          img.className = 'banding-pilih-thumb';
+          btn.appendChild(img);
+        } else {
+          const thumbPlaceholder = document.createElement('div');
+          thumbPlaceholder.className = 'banding-pilih-thumb bg-light border d-flex align-items-center justify-content-center text-muted small';
+          thumbPlaceholder.textContent = '👟';
+          btn.appendChild(thumbPlaceholder);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'flex-grow-1 min-w-0';
+
+        const nama = document.createElement('div');
+        nama.className = 'fw-semibold small text-truncate';
+        nama.textContent = p.nama;
+
+        const harga = document.createElement('div');
+        harga.className = 'text-muted';
+        harga.style.fontSize = '0.78rem';
+        harga.textContent = formatRupiahClient(p.harga);
+
+        info.appendChild(nama);
+        info.appendChild(harga);
+        btn.appendChild(info);
+
+        if (isKiri || isKanan) {
+          const badge = document.createElement('span');
+          badge.className = isKiri ? 'badge text-bg-primary' : 'badge text-bg-dark';
+          badge.textContent = isKiri ? 'Kiri' : 'Kanan';
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener('click', function () {
+          pilihProdukBandingkan(p.id);
+        });
+
+        col.appendChild(btn);
+        daftarPilihBandingkan.appendChild(col);
+      });
+    }
+
+    function buatSlotKosong(posisi) {
+      const labelPosisi = posisi === 'kiri' ? 'Produk 1 (Kiri)' : 'Produk 2 (Kanan)';
+      const box = document.createElement('div');
+      box.className = 'banding-slot-kosong d-flex flex-column align-items-center justify-content-center p-4 text-center h-100';
+
+      const title = document.createElement('div');
+      title.className = 'fw-semibold mb-1';
+      title.textContent = labelPosisi;
+
+      const desc = document.createElement('p');
+      desc.className = 'small text-muted mb-3';
+      desc.textContent = 'Klik salah satu produk di daftar atas untuk memilih.';
+
+      const btnTarget = document.createElement('button');
+      btnTarget.type = 'button';
+      btnTarget.className = slotAktif === posisi ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline-secondary';
+      btnTarget.textContent = slotAktif === posisi ? 'Sedang dipilih' : 'Pilih untuk slot ini';
+      btnTarget.addEventListener('click', function () {
+        slotAktif = posisi;
+        renderBandingkan();
+      });
+
+      box.appendChild(title);
+      box.appendChild(desc);
+      box.appendChild(btnTarget);
+      return box;
+    }
+
+    function buatKartuBanding(p, posisi, pembanding) {
+      const card = document.createElement('div');
+      card.className = 'card banding-card border h-100 shadow-sm';
+
+      const header = document.createElement('div');
+      header.className = 'card-header bg-white d-flex justify-content-between align-items-center py-2';
+
+      const badgePosisi = document.createElement('span');
+      badgePosisi.className = posisi === 'kiri' ? 'badge text-bg-primary' : 'badge text-bg-dark';
+      badgePosisi.textContent = posisi === 'kiri' ? 'Produk 1 · Kiri' : 'Produk 2 · Kanan';
+
+      const actions = document.createElement('div');
+      actions.className = 'd-flex gap-1';
+
+      const btnGanti = document.createElement('button');
+      btnGanti.type = 'button';
+      btnGanti.className = slotAktif === posisi ? 'btn btn-sm btn-primary py-0 px-2' : 'btn btn-sm btn-outline-secondary py-0 px-2';
+      btnGanti.textContent = slotAktif === posisi ? 'Mengganti...' : 'Ganti';
+      btnGanti.addEventListener('click', function () {
+        slotAktif = posisi;
+        renderBandingkan();
+      });
+
+      const btnHapusSlot = document.createElement('button');
+      btnHapusSlot.type = 'button';
+      btnHapusSlot.className = 'btn btn-sm btn-outline-danger py-0 px-2';
+      btnHapusSlot.textContent = 'Hapus';
+      btnHapusSlot.addEventListener('click', function () {
+        if (posisi === 'kiri') {
+          bandingKiriId = null;
+          slotAktif = 'kiri';
+        } else {
+          bandingKananId = null;
+          slotAktif = bandingKiriId ? 'kanan' : 'kiri';
+        }
+        renderBandingkan();
+      });
+
+      actions.appendChild(btnGanti);
+      actions.appendChild(btnHapusSlot);
+      header.appendChild(badgePosisi);
+      header.appendChild(actions);
+      card.appendChild(header);
+
+      if (p.gambar) {
+        const img = document.createElement('img');
+        img.src = p.gambar;
+        img.alt = p.nama;
+        img.className = 'w-100 banding-img';
+        card.appendChild(img);
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'banding-img bg-light d-flex align-items-center justify-content-center text-muted';
+        placeholder.textContent = 'Tanpa gambar';
+        card.appendChild(placeholder);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      if (p.label) {
+        const labelBadge = document.createElement('span');
+        labelBadge.className = 'badge text-bg-primary mb-2';
+        labelBadge.textContent = p.label;
+        body.appendChild(labelBadge);
+      }
+
+      const title = document.createElement('h6');
+      title.className = 'card-title fw-bold mb-0';
+      title.textContent = p.nama;
+      body.appendChild(title);
+      card.appendChild(body);
+
+      const list = document.createElement('ul');
+      list.className = 'list-group list-group-flush small';
+
+      const ukuranText = Array.isArray(p.ukuran) ? p.ukuran.join(', ') : (p.ukuran || '-');
+      const lebihMurah = pembanding && Number(p.harga) < Number(pembanding.harga);
+      const stokLebihBanyak = pembanding && Number(p.stok) > Number(pembanding.stok);
+
+      const barisData = [
+        {
+          label: 'Harga',
+          value: formatRupiahClient(p.harga),
+          badge: lebihMurah ? { text: 'Lebih hemat', cls: 'text-bg-success' } : null,
+        },
+        {
+          label: 'Kategori',
+          value: p.kategori || '-',
+          badge: null,
+        },
+        {
+          label: 'Ukuran',
+          value: ukuranText,
+          badge: null,
+        },
+        {
+          label: 'Stok',
+          value: String(p.stok),
+          badge: Number(p.stok) === 0
+            ? { text: 'Habis', cls: 'text-bg-danger' }
+            : (stokLebihBanyak ? { text: 'Lebih banyak', cls: 'text-bg-info' } : null),
+        },
+      ];
+
+      barisData.forEach((row) => {
+        const li = document.createElement('li');
+        li.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
+
+        const lbl = document.createElement('span');
+        lbl.className = 'text-muted';
+        lbl.textContent = row.label;
+
+        const right = document.createElement('span');
+        right.className = 'fw-semibold text-end d-flex align-items-center gap-2';
+
+        if (row.badge) {
+          const b = document.createElement('span');
+          b.className = 'badge ' + row.badge.cls;
+          b.textContent = row.badge.text;
+          right.appendChild(b);
+        }
+
+        const val = document.createElement('span');
+        val.textContent = row.value;
+        right.appendChild(val);
+
+        li.appendChild(lbl);
+        li.appendChild(right);
+        list.appendChild(li);
+      });
+
+      card.appendChild(list);
+      return card;
+    }
+
+    function pilihProdukBandingkan(id) {
+      if (slotAktif === 'kiri') {
+        if (Number(bandingKananId) === Number(id)) {
+          bandingKananId = null;
+        }
+        bandingKiriId = id;
+        slotAktif = bandingKananId ? 'kiri' : 'kanan';
+      } else {
+        if (Number(bandingKiriId) === Number(id)) {
+          bandingKiriId = null;
+        }
+        bandingKananId = id;
+        slotAktif = bandingKiriId ? 'kanan' : 'kiri';
+      }
+      renderBandingkan();
+    }
+
+    function renderBandingkan() {
+      slotAktif = tentukanSlotBerikutnya();
+
+      const produkKiri = cariProdukById(bandingKiriId);
+      const produkKanan = cariProdukById(bandingKananId);
+
+      if (!produkKiri) {
+        petunjukBandingkan.textContent = 'Pilih produk pertama untuk ditampilkan di sebelah kiri.';
+      } else if (!produkKanan) {
+        petunjukBandingkan.textContent = 'Pilih produk kedua untuk ditampilkan di sebelah kanan.';
+      } else {
+        petunjukBandingkan.textContent = 'Perbandingan siap! Klik produk lain atau tombol Ganti untuk mengubah pilihan.';
+      }
+
+      indikatorSlotAktif.textContent = slotAktif === 'kiri' ? 'Mengisi: Produk 1 (Kiri)' : 'Mengisi: Produk 2 (Kanan)';
+
+      renderDaftarPilihBandingkan();
+
+      slotBandingKiri.innerHTML = '';
+      slotBandingKanan.innerHTML = '';
+
+      slotBandingKiri.appendChild(
+        produkKiri ? buatKartuBanding(produkKiri, 'kiri', produkKanan) : buatSlotKosong('kiri')
+      );
+      slotBandingKanan.appendChild(
+        produkKanan ? buatKartuBanding(produkKanan, 'kanan', produkKiri) : buatSlotKosong('kanan')
+      );
+    }
+
+    if (btnBukaBandingkan) {
+      btnBukaBandingkan.addEventListener('click', function () {
+        renderBandingkan();
+        bootstrap.Modal.getOrCreateInstance(modalBandingkanEl).show();
+      });
+    }
+
+    if (btnResetBandingkan) {
+      btnResetBandingkan.addEventListener('click', function () {
+        bandingKiriId = null;
+        bandingKananId = null;
+        slotAktif = 'kiri';
+        renderBandingkan();
+      });
+    }
   })();
 </script>
 
