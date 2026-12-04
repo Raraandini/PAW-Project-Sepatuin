@@ -10,11 +10,14 @@ Sepatuin adalah aplikasi manajemen produk sepatu berbasis web. Aplikasi ini diba
 - Halaman dirender menggunakan EJS
 - Seeder opsional untuk membuat akun dan produk contoh
 - Endpoint API tambahan dengan prefix `/api`
+- Fitur membandingkan produk pilihan dengan produk pilihan lain
+- Chatbot AI untuk memberikan informaasi produk
 
 ## Teknologi
 
 - [Node.js](https://nodejs.org/) dan [Express](https://expressjs.com/)
 - [MySql2](https://www.mysql2.org/)
+- Sequelize
 - [EJS](https://ejs.co/) sebagai view engine
 - [express-session](https://www.npmjs.com/package/express-session) untuk manajemen session
 
