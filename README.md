@@ -1,56 +1,84 @@
 # Sepatuin
 
-Sepatuin adalah aplikasi manajemen produk sepatu berbasis web. Aplikasi ini dibangun dengan Express, Sequelize, dan MySql2, menggunakan autentikasi berbasis session, serta menampilkan halaman dengan EJS.
+**Sepatuin** adalah aplikasi web e-commerce katalog sepatu B2C yang dirancang untuk mempercepat dan mempermudah calon pembeli dalam mencari informasi produk. Aplikasi ini menggabungkan katalog produk sepatu dengan asisten virtual AI berbasis Google Gemini untuk menjawab pertanyaan seputar kategori, harga, ketersediaan ukuran, perbandingan produk, hingga panduan pembelian secara instan.
 
-## Fitur
+## Fitur Utama (Berdasarkan PRD & Implementasi)
 
-- Registrasi dan login pengguna dengan autentikasi berbasis session
-- CRUD (tambah, lihat, ubah, hapus) data produk sepatu
-- Setiap pengguna hanya dapat mengelola produk miliknya sendiri
-- Halaman dirender menggunakan EJS
-- Seeder opsional untuk membuat akun dan produk contoh
-- Endpoint API tambahan dengan prefix `/api`
-- Fitur membandingkan produk pilihan dengan produk pilihan lain
-- Chatbot AI untuk memberikan informaasi produk
+- **Pencarian & Layanan Informasi via Chatbot AI (`F-01`):** Widget chatbot interaktif di pojok kanan bawah halaman yang menggunakan Google Gemini API untuk menjawab pertanyaan seputar daftar kategori sepatu, harga produk, ketersediaan ukuran/stok, panduan alur transaksi, serta tips perawatan sepatu.
+- **Perbandingan Produk (`F-02`):** Membantu pengguna membandingkan spesifikasi, harga, dan ketersediaan ukuran antarproduk sepatu yang dipilih.
+- **Komentar / Ulasan Produk (`F-03`):** Memungkinkan pengguna menambahkan, melihat, dan menghapus ulasan pengalaman terhadap produk sepatu.
+- **Manajemen Katalog Produk (CRUD):** Pengelolaan data produk dan kategori sepatu melalui REST API dan tampilan halaman web berbasis EJS.
+- **Validasi Input & Logging:** Pemeriksaan pesan chatbot (`validateChatInput`) agar mampu menangani input kosong atau tidak valid, serta pencatatan aktivitas request (`logger`).
+- **Automated Testing & Code Coverage:** Pengujian unit dan integrasi otomatis menggunakan Vitest.
 
 ## Teknologi
 
 - [Node.js](https://nodejs.org/) dan [Express](https://expressjs.com/)
-- [MySql2](https://www.mysql2.org/)
-- Sequelize
+- [MySql2](https://www.npmjs.com/package/mysql2)
+- [Sequelize](https://sequelize.org/)
 - [EJS](https://ejs.co/) sebagai view engine
-- [express-session](https://www.npmjs.com/package/express-session) untuk manajemen session
+- [Google Gemini AI](https://ai.google.dev/)
+- [Vitest](https://vitest.dev/) untuk unit & integration testing
 
 ## Struktur Proyek
 
-```
+```text
 PAW-Project-Sepatuin/
-├── config/          # Konfigurasi aplikasi dan database
-├── controllers/     # Logika untuk setiap fitur
-├── middlewares/     # Middleware, termasuk logger.js
-├── models/          # Model Sequelize (users, products)
-├── node_modules/    # Dependency (dibuat oleh npm install)
-├── public/          # Asset statis (CSS, JS, gambar)
+├── config/
+│   ├── config.js
+│   ├── db.js
+│   └── gemini.js
+├── controllers/
+│   ├── chat.controller.js
+│   ├── halamanController.js
+│   ├── komentarController.js
+│   ├── produkController.js
+│   └── statusController.js
+├── middlewares/
+│   ├── logger.js
+│   └── validateChatInput.js
+├── models/
+│   ├── db_model.js
+│   ├── komentarModel.js
+│   └── produkModel.js
+├── public/
 ├── routes/
-│   ├── apiRoutes.js # Endpoint API (prefix /api)
-│   └── webRoutes.js # Route halaman web
-├── utils/           # Fungsi bantu
-├── views/           # Template EJS
+│   ├── apiRoutes.js
+│   ├── chat.routes.js
+│   └── webRoutes.js
+├── services/
+│   └── gemini.service.js
+├── tests/
+│   ├── fixtures/
+│   ├── integration/
+│   ├── setup/
+│   └── unit/
+├── tugas/
+│   └── week11-tugas.md
+├── utils/
+│   └── formatRupiah.js
+├── views/
+│   ├── partials/
+│   ├── 404.ejs
+│   ├── homepage.ejs
+│   └── info-jurnal.ejs
+├── .env.example
 ├── .gitignore
-├── app.js           # Entry point aplikasi
+├── app.js
 ├── package.json
 ├── package-lock.json
-└── test_db.js       # Skrip pengujian koneksi database
+├── test_db.js
+└── vitest.config.js
 ```
 
-`app.js` menginisialisasi Express, mengatur view engine EJS, menyediakan variabel global untuk semua view (`appName` dan `chatbaseId`), memasang middleware (logger, `express.json()`, dan `express.static` untuk folder `public`), lalu mendaftarkan route API di `/api` dan route web.
+`app.js` menginisialisasi Express, mengatur view engine EJS, memasang middleware (`logger`, `express.json()`, dan `express.static` untuk folder `public`), serta mendaftarkan route API, route chat, dan route halaman web.
 
 ## Persiapan
 
 Pastikan sudah terpasang:
 
 - Node.js (disarankan versi LTS)
-- PostgreSQL
+- MySQL / MariaDB
 - npm
 
 ## Menjalankan Aplikasi
@@ -61,7 +89,7 @@ Pastikan sudah terpasang:
    CREATE DATABASE sepatuin_db;
    ```
 
-2. Buat `.env`, kredensial bisa disesuaikan
+2. Buat file `.env` dari `.env.example` dan sesuaikan kredensial database serta `GEMINI_API_KEY`.
 
 3. Install dependency dan jalankan server:
 
@@ -69,27 +97,39 @@ Pastikan sudah terpasang:
    npm install
    npm run dev
    ```
-   atau `npm start` bila `npm run dev` tidak berhasil
+   atau `npm start` bila `npm run dev` tidak berhasil.
 
-5. Buka aplikasi di browser:
+4. Buka aplikasi di browser:
 
-   ```
+   ```text
    http://localhost:3000
    ```
 
 Tabel `produk` dan `kategori` dibuat otomatis saat server pertama kali berjalan.
 
-## Route Halaman
+## Menjalankan Pengujian
 
-| Method | Route                  | Halaman/Aksi                                             |
-| ------ | ---------------------- | -------------------------------------------------------- |
-| GET    | `/`                    | Laman utama                                              |
-| GET    | `/api/produk`          | menampilkan seluruh data produk dari database.           |
-| POST   | `/api/produk/:id`      | Mengambil detail satu data berdasarkan ID.               |
-| POST   | `/api/produk`          | Menambahkan data baru ke dalam database.                 |
-| PUT    | `/api/produk/:id`      | Memperbarui data berdasarkan ID.                         |
-| DELETE | `/api/produk/:id`      | Menghapus data berdasarkan ID.                           |
+```bash
+npx vitest run tests/unit
+npx vitest run tests/integration
+npx vitest run --coverage
+```
 
-## Lisensi
+Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas.md`](./tugas/week11-tugas.md).
 
-Proyek ini dibuat untuk keperluan pembelajaran (Project Akhir Web / PAW).
+## Route Halaman & API
+
+| Method | Route                      | Halaman / Aksi                                              |
+| ------ | -------------------------- | ----------------------------------------------------------- |
+| GET    | `/`                        | Laman utama (`homepage.ejs`)                                |
+| GET    | `/info-jurnal`             | Halaman informasi jurnal (`info-jurnal.ejs`)                |
+| GET    | `/api/status`              | Mengecek status server / API                                |
+| GET    | `/api/produk`              | Menampilkan seluruh data produk dari database               |
+| GET    | `/api/produk/:id`          | Mengambil detail satu data produk berdasarkan ID            |
+| POST   | `/api/produk`              | Menambahkan data produk baru ke dalam database              |
+| PUT    | `/api/produk/:id`          | Memperbarui data produk berdasarkan ID                      |
+| DELETE | `/api/produk/:id`          | Menghapus data produk berdasarkan ID                        |
+| GET    | `/api/produk/:id/komentar` | Menampilkan daftar komentar berdasarkan ID produk           |
+| POST   | `/api/produk/:id/komentar` | Menambahkan komentar baru pada produk tertentu              |
+| DELETE | `/api/komentar/:id`        | Menghapus komentar berdasarkan ID komentar                  |
+| POST   | `/api/chat`                | Mengirim pesan ke chatbot AI Gemini dan menerima balasan    |
