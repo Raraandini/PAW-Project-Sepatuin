@@ -1,10 +1,12 @@
 # Tugas Week 11 - Testing & Code Coverage (Sepatuin)
 
 ## 1. Screenshot 1 – Unit Testing
-<!-- Tempel screenshot hasil eksekusi unit testing (`npx vitest run tests/unit`) di sini -->
+![Hasil Unit Testing](unit-test.png)
 
 ## 2. Screenshot 2 – Integration Testing
-<!-- Tempel screenshot hasil eksekusi integration testing (`npx vitest run tests/integration`) di sini -->
+![Hasil Integration Testing](integration-test.png)
 
 ## 3. Screenshot 3 – Code Coverage
-<!-- Tempel screenshot hasil `npx vitest run --coverage` yang memperlihatkan Statements, Branches, Functions, dan Lines di sini -->
+![Hasil Code Coverage 1](coverage1.png)
+![Hasil Code Coverage 2](coverage2.png)
+![Hasil Code Coverage 3](coverage3.png)
