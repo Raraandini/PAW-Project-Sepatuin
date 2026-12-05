@@ -78,7 +78,7 @@ PAW-Project-Sepatuin/
 Pastikan sudah terpasang:
 
 - Node.js (disarankan versi LTS)
-- MySQL / MariaDB
+- MySQL / MariaDB(buat yg di linux) / Laragon(bua yg di windows)
 - npm
 
 ## Menjalankan Aplikasi
