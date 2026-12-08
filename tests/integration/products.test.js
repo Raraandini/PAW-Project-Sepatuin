@@ -37,6 +37,29 @@ describe('Integration Test: CRUD /api/produk', () => {
       expect(res.status).toBe(500);
       expect(res.body).toEqual({ status: 'error', message: 'Server error' });
     });
+
+    it('memfilter produk lewat Produk.search saat query ?q=Urban diisi', async () => {
+      vi.spyOn(Produk, 'search').mockResolvedValue([sampleProducts[0]]);
+
+      const res = await request(app).get('/api/produk?q=Urban');
+
+      expect(res.status).toBe(200);
+      expect(Produk.search).toHaveBeenCalledWith('Urban');
+      expect(res.body).toHaveLength(1);
+      expect(res.body[0].nama).toBe('Urban Runner X1');
+    });
+  });
+
+  describe('GET /api/produk/search', () => {
+    it('mengembalikan hasil pencarian produk dari Produk.search', async () => {
+      vi.spyOn(Produk, 'search').mockResolvedValue([sampleProducts[0]]);
+
+      const res = await request(app).get('/api/produk/search?q=Lari');
+
+      expect(res.status).toBe(200);
+      expect(Produk.search).toHaveBeenCalledWith('Lari');
+      expect(res.body).toHaveLength(1);
+    });
   });
 
   describe('GET /api/produk/:id', () => {

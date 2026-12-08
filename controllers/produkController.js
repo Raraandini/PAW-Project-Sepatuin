@@ -12,10 +12,25 @@ function parseId(raw) {
   return Number.isNaN(id) ? null : id;
 }
 
-// GET /api/produk
+async function fetchProdukByQuery(req) {
+  const keyword = typeof req.query?.q === 'string' ? req.query.q.trim() : '';
+  return keyword ? Produk.search(keyword) : Produk.getAll();
+}
+
+// GET /api/produk (mendukung query ?q=kata_kunci untuk pencarian)
 exports.getAllProduk = async (req, res) => {
   try {
-    const items = await Produk.getAll();
+    const items = await fetchProdukByQuery(req);
+    res.json(items);
+  } catch (err) {
+    handleError(res, err);
+  }
+};
+
+// GET /api/produk/search?q=kata_kunci
+exports.searchProduk = async (req, res) => {
+  try {
+    const items = await fetchProdukByQuery(req);
     res.json(items);
   } catch (err) {
     handleError(res, err);

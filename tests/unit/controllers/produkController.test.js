@@ -37,6 +37,17 @@ describe('Unit Test: produkController', () => {
     expect(res.json).toHaveBeenCalledWith({ status: 'error', message: 'Server error' });
   });
 
+  it('getAllProduk memanggil Produk.search saat query q diisi', async () => {
+    vi.spyOn(Produk, 'search').mockResolvedValue([sampleProducts[0]]);
+    const req = { query: { q: 'Urban' } };
+    const res = createMockRes();
+
+    await produkController.getAllProduk(req, res);
+
+    expect(Produk.search).toHaveBeenCalledWith('Urban');
+    expect(res.json).toHaveBeenCalledWith([sampleProducts[0]]);
+  });
+
   it('getProdukById mengembalikan 200 dan detail produk jika ditemukan', async () => {
     vi.spyOn(Produk, 'getById').mockResolvedValue(sampleProducts[0]);
     const req = { params: { id: '1' } };

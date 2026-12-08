@@ -8,6 +8,7 @@ const komentarController = require('../controllers/komentarController');
 router.get('/status', statusController.getStatus);
 
 router.get('/produk', produkController.getAllProduk);
+router.get('/produk/search', produkController.searchProduk);
 router.get('/produk/:id', produkController.getProdukById);
 router.post('/produk', produkController.createProduk);
 router.put('/produk/:id', produkController.updateProduk);

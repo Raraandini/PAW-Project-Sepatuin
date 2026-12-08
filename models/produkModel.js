@@ -1,4 +1,5 @@
 // Model: operasi CRUD produk ke MySQL menggunakan Sequelize, mengembalikan objek JSON siap pakai
+const { Op } = require('sequelize');
 const { Produk, Kategori, sequelize } = require('./db_model');
 
 // Ubah ukuran menjadi array angka. Terima array atau string "39,40,41"
@@ -61,6 +62,29 @@ async function resolveKategoriId(namaKategori, fallbackId = null) {
 async function getAll() {
   const rows = await Produk.findAll({
     include: [{ model: Kategori, attributes: ['namaKategori'] }],
+    order: [['id', 'ASC']],
+  });
+  return rows.map(formatRow);
+}
+
+// SEARCH: Cari produk di MySQL berdasarkan nama, kategori, ukuran, atau label
+async function search(keyword) {
+  const term = String(keyword || '').trim();
+  if (!term) {
+    return getAll();
+  }
+
+  const pattern = `%${term}%`;
+  const rows = await Produk.findAll({
+    include: [{ model: Kategori, attributes: ['namaKategori'] }],
+    where: {
+      [Op.or]: [
+        { nama: { [Op.like]: pattern } },
+        { label: { [Op.like]: pattern } },
+        { ukuran: { [Op.like]: pattern } },
+        { '$Kategori.namaKategori$': { [Op.like]: pattern } },
+      ],
+    },
     order: [['id', 'ASC']],
   });
   return rows.map(formatRow);
@@ -137,4 +161,4 @@ async function remove(id) {
   return deletedCount > 0;
 }
 
-module.exports = { getAll, getById, getKategori, create, update, remove };
+module.exports = { getAll, search, getById, getKategori, create, update, remove };

@@ -233,53 +233,86 @@
       </button>
     </div>
 
-    <% if (produk.length === 0) { %>
-      <p>Belum ada produk.</p>
-    <% } else { %>
-      <div class="row g-4">
-        <% produk.forEach(function (p) { %>
-          <div class="col-sm-6 col-lg-4">
-            <div class="card h-100">
+    <!-- Pencarian Sepatu dari Database -->
+    <form id="formPencarian" action="/#koleksi" method="GET" class="row g-2 align-items-center mb-3">
+      <div class="col-sm-8 col-md-6 col-lg-5">
+        <input
+          type="search"
+          id="inputCariSepatu"
+          name="q"
+          value="<%= typeof q !== 'undefined' ? q : '' %>"
+          class="form-control"
+          placeholder="Cari nama sepatu, kategori (Lari/Kasual), ukuran, atau label..."
+          aria-label="Cari sepatu">
+      </div>
+      <div class="col-auto d-flex gap-2">
+        <button type="submit" id="btnCariSepatu" class="btn btn-primary">Cari</button>
+        <a
+          href="/#koleksi"
+          id="btnResetCari"
+          class="btn btn-outline-secondary <%= (typeof q !== 'undefined' && q) ? '' : 'd-none' %>">
+          Reset
+        </a>
+      </div>
+    </form>
 
-              <% if (p.gambar) { %>
-                <img src="<%= p.gambar %>" class="card-img-top produk-img" alt="<%= p.nama %>">
-              <% } else { %>
-                <div class="produk-placeholder d-flex align-items-center justify-content-center text-muted" aria-hidden="true">
-                  Tanpa gambar
-                </div>
-              <% } %>
+    <p id="infoPencarian" class="small text-muted mb-3">
+      <% if (typeof q !== 'undefined' && q) { %>
+        Menampilkan <%= produk.length %> hasil untuk "<%= q %>"
+      <% } %>
+    </p>
 
-              <div class="card-body">
-                <% if (p.label) { %>
-                  <span class="badge text-bg-primary mb-2"><%= p.label %></span>
+    <div id="daftarKoleksi">
+      <% if (produk.length === 0) { %>
+        <p class="text-muted">
+          <%= (typeof q !== 'undefined' && q) ? `Sepatu dengan kata kunci "${q}" tidak ditemukan.` : 'Belum ada produk.' %>
+        </p>
+      <% } else { %>
+        <div class="row g-4">
+          <% produk.forEach(function (p) { %>
+            <div class="col-sm-6 col-lg-4">
+              <div class="card h-100">
+
+                <% if (p.gambar) { %>
+                  <img src="<%= p.gambar %>" class="card-img-top produk-img" alt="<%= p.nama %>">
+                <% } else { %>
+                  <div class="produk-placeholder d-flex align-items-center justify-content-center text-muted" aria-hidden="true">
+                    Tanpa gambar
+                  </div>
                 <% } %>
 
-                <h3 class="h5 card-title"><%= p.nama %></h3>
-                <p class="mb-1 fw-semibold"><%= formatRupiah(p.harga) %></p>
-                <p class="small text-muted mb-0">
-                  Kategori: <%= p.kategori %> ·
-                  Ukuran: <%= Array.isArray(p.ukuran) ? p.ukuran.join(', ') : (p.ukuran || '-') %> ·
-                  Stok: <%= p.stok %>
-                </p>
-              </div>
+                <div class="card-body">
+                  <% if (p.label) { %>
+                    <span class="badge text-bg-primary mb-2"><%= p.label %></span>
+                  <% } %>
 
-              <div class="card-footer bg-white border-0 pb-3 d-grid gap-2">
-                <button type="button" class="btn btn-outline-primary w-100">Tambah ke keranjang</button>
-                <!-- [KOMENTAR] tombol buka komentar produk -->
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary w-100 btn-komentar"
-                  data-id="<%= p.id %>"
-                  data-nama="<%= p.nama %>">
-                  Komentar
-                </button>
-              </div>
+                  <h3 class="h5 card-title"><%= p.nama %></h3>
+                  <p class="mb-1 fw-semibold"><%= formatRupiah(p.harga) %></p>
+                  <p class="small text-muted mb-0">
+                    Kategori: <%= p.kategori %> ·
+                    Ukuran: <%= Array.isArray(p.ukuran) ? p.ukuran.join(', ') : (p.ukuran || '-') %> ·
+                    Stok: <%= p.stok %>
+                  </p>
+                </div>
 
+                <div class="card-footer bg-white border-0 pb-3 d-grid gap-2">
+                  <button type="button" class="btn btn-outline-primary w-100">Tambah ke keranjang</button>
+                  <!-- [KOMENTAR] tombol buka komentar produk -->
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary w-100 btn-komentar"
+                    data-id="<%= p.id %>"
+                    data-nama="<%= p.nama %>">
+                    Komentar
+                  </button>
+                </div>
+
+              </div>
             </div>
-          </div>
-        <% }); %>
-      </div>
-    <% } %>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
   </section>
 
   <!-- MODAL BANDINGKAN PRODUK -->
@@ -1120,6 +1153,148 @@
         renderBandingkan();
       });
     }
+
+    // Pencarian Sepatu Real-time dari Database via GET /api/produk?q=...
+    const formPencarian = document.getElementById('formPencarian');
+    const inputCariSepatu = document.getElementById('inputCariSepatu');
+    const btnResetCari = document.getElementById('btnResetCari');
+    const infoPencarian = document.getElementById('infoPencarian');
+    const daftarKoleksi = document.getElementById('daftarKoleksi');
+
+    function buatKartuSepatu(p) {
+      const col = document.createElement('div');
+      col.className = 'col-sm-6 col-lg-4';
+
+      const card = document.createElement('div');
+      card.className = 'card h-100';
+
+      if (p.gambar) {
+        const img = document.createElement('img');
+        img.src = p.gambar;
+        img.className = 'card-img-top produk-img';
+        img.alt = p.nama;
+        card.appendChild(img);
+      } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'produk-placeholder d-flex align-items-center justify-content-center text-muted';
+        placeholder.setAttribute('aria-hidden', 'true');
+        placeholder.textContent = 'Tanpa gambar';
+        card.appendChild(placeholder);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+
+      if (p.label) {
+        const badge = document.createElement('span');
+        badge.className = 'badge text-bg-primary mb-2';
+        badge.textContent = p.label;
+        body.appendChild(badge);
+      }
+
+      const title = document.createElement('h3');
+      title.className = 'h5 card-title';
+      title.textContent = p.nama;
+
+      const price = document.createElement('p');
+      price.className = 'mb-1 fw-semibold';
+      price.textContent = formatRupiahClient(p.harga);
+
+      const detail = document.createElement('p');
+      detail.className = 'small text-muted mb-0';
+      const ukuranText = Array.isArray(p.ukuran) ? p.ukuran.join(', ') : (p.ukuran || '-');
+      detail.textContent = `Kategori: ${p.kategori || '-'} · Ukuran: ${ukuranText || '-'} · Stok: ${p.stok}`;
+
+      body.appendChild(title);
+      body.appendChild(price);
+      body.appendChild(detail);
+
+      const footer = document.createElement('div');
+      footer.className = 'card-footer bg-white border-0 pb-3 d-grid gap-2';
+
+      const btnBeli = document.createElement('button');
+      btnBeli.type = 'button';
+      btnBeli.className = 'btn btn-outline-primary w-100';
+      btnBeli.textContent = 'Tambah ke keranjang';
+
+      const btnKomentar = document.createElement('button');
+      btnKomentar.type = 'button';
+      btnKomentar.className = 'btn btn-outline-secondary w-100 btn-komentar';
+      btnKomentar.dataset.id = p.id;
+      btnKomentar.dataset.nama = p.nama;
+      btnKomentar.textContent = 'Komentar';
+
+      footer.appendChild(btnBeli);
+      footer.appendChild(btnKomentar);
+
+      card.appendChild(body);
+      card.appendChild(footer);
+      col.appendChild(card);
+      return col;
+    }
+
+    function renderHasilKoleksi(items, keyword) {
+      daftarKoleksi.innerHTML = '';
+
+      if (keyword) {
+        infoPencarian.textContent = `Menampilkan ${items.length} hasil untuk "${keyword}"`;
+        btnResetCari.classList.remove('d-none');
+      } else {
+        infoPencarian.textContent = '';
+        btnResetCari.classList.add('d-none');
+      }
+
+      if (!items.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-muted';
+        empty.textContent = keyword
+          ? `Sepatu dengan kata kunci "${keyword}" tidak ditemukan.`
+          : 'Belum ada produk.';
+        daftarKoleksi.appendChild(empty);
+        return;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'row g-4';
+      items.forEach((p) => row.appendChild(buatKartuSepatu(p)));
+      daftarKoleksi.appendChild(row);
+    }
+
+    let searchTimer = null;
+    async function cariSepatuDariDB(keyword) {
+      const q = keyword.trim();
+      infoPencarian.textContent = q ? 'Mencari di database...' : '';
+
+      try {
+        const url = q ? `${API}?q=${encodeURIComponent(q)}` : API;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Gagal mencari produk');
+        renderHasilKoleksi(data, q);
+      } catch (err) {
+        infoPencarian.textContent = err.message || 'Terjadi kesalahan saat mencari.';
+      }
+    }
+
+    formPencarian.addEventListener('submit', function (e) {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      cariSepatuDariDB(inputCariSepatu.value);
+    });
+
+    inputCariSepatu.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        cariSepatuDariDB(inputCariSepatu.value);
+      }, 300);
+    });
+
+    btnResetCari.addEventListener('click', function (e) {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      inputCariSepatu.value = '';
+      cariSepatuDariDB('');
+    });
   })();
 </script>
 

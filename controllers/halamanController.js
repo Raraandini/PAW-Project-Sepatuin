@@ -4,11 +4,14 @@ const formatRupiah = require('../utils/formatRupiah');
 
 exports.beranda = async (req, res, next) => {
   try {
-    const produk = await Produk.getAll(); // data berasal dari MySQL -> JSON
+    const q = typeof req.query?.q === 'string' ? req.query.q.trim() : '';
+    // Jika ada query ?q=..., cari dari database; jika kosong, tampilkan semua produk
+    const produk = q ? await Produk.search(q) : await Produk.getAll();
     res.render('homepage', {
       title: 'Sepatuin - Toko Sepatu dengan AI Chatbot',
       produk,
       formatRupiah,
+      ...(q ? { q } : {}),
     });
   } catch (err) {
     next(err);
