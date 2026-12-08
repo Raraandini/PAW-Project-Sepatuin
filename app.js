@@ -3,12 +3,14 @@ const express = require('express');
 const path = require('path');
 const config = require('./config/config');
 const logger = require('./middlewares/logger');
+const { securityHeaders } = require('./middlewares/securityHeaders');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chat.routes');
 const webRoutes = require('./routes/webRoutes');
 const { initDatabase } = require('./models/db_model');
 
 const app = express();
+app.disable('x-powered-by');
 
 // View engine EJS
 app.set('view engine', 'ejs');
@@ -20,6 +22,7 @@ app.locals.chatbaseId = config.chatbaseId;
 
 // Middleware (logger paling awal agar semua request tercatat)
 app.use(logger);
+app.use(securityHeaders);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 

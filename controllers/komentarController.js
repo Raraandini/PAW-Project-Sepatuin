@@ -44,6 +44,9 @@ exports.createKomentar = async (req, res) => {
     if (!isi || !String(isi).trim()) {
       return res.status(400).json({ status: 'error', message: 'Isi komentar wajib diisi' });
     }
+    if (/[<>]/.test(String(isi)) || (nama && /[<>]/.test(String(nama)))) {
+      return res.status(400).json({ status: 'error', message: 'Komentar tidak boleh mengandung karakter < atau >' });
+    }
     if (String(isi).trim().length > MAKS_ISI) {
       return res.status(400).json({ status: 'error', message: `Komentar maksimal ${MAKS_ISI} karakter` });
     }
