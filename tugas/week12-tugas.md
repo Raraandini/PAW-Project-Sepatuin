@@ -80,13 +80,26 @@ Contoh yg diterima:
 
 | Temuan | Kondisi sebelum | Bukti | Perbaikan | Tes |
 |---|---|---|---|---|
-| | | | | |
+| Belum ada sanitasi body API | `req.body` langsung diteruskan ke model tanpa pembersihan input | `routes/apiRoutes.js` & hasil uji bagian 5 | Tambah `middlewares/sanitizeBody.js` di `apiRoutes.js` | `sanitizeBody.test.js` (5 passed) |
+| Potensi XSS pada input & DOM | Input `<script>` / `on*=` berisiko dieksekusi di browser | Payload `<script>alert(1)</script>` & `onmouseover` | Tolak `<`/`>` & `on*=`, pakai `textContent` + CSP | `xss.test.js` (5 passed) |
+| Potensi SQL Injection | Query raw string rentan manipulasi SQL | Uji `` `OR`1`=`1 `` & `` `OR`1`=`1-- `` (bagian 3) | Parameterized query lewat Sequelize ORM | `products.test.js` & `komentar.test.js` (passed) |
+| Header keamanan HTTP minim | `X-Powered-By` tampil, rentan clickjacking & MIME sniffing | Header respons default Express | `app.disable('x-powered-by')` & `securityHeaders.js` | `xss.test.js` (header check passed) |
 
 ## 7. Kesimpulan
 
-Satu paragraf: apa yang paling berisiko, dan apa yang paling efektif mencegahnya.
+Pada aplikasi web ini, celah yang paling beresiko adalah XSS dan SQL Injection melalui input pengguna yang tidak tervalidasi (seperti body request produk, komentar, maupun parameter pencarian), karena dapat mengeksekusi skrip berbahaya di sisi klien atau memanipulasi data di database. Langkah yang paling efektif untuk mencegahnya adalah menerapkan pertahanan berlapis, yaitu melakukan sanitasi serta penolakan input berbahaya di sisi server melalui middleware `sanitizeBody.js` sebelum mencapai controller, menggunakan *parameterized query* lewat ORM Sequelize untuk menutup celah SQL Injection, merender data dinamis di frontend menggunakan `textContent` alih-alih `innerHTML`, serta memperkuat proteksi di sisi browser dengan header keamanan HTTP termasuk `Content-Security-Policy` (`securityHeaders.js`).
 
 
 ## 8. Lampiran
 
-Kode tes yang Anda tambahkan dan tangkapan layar hasil tes.
+- percobaan XSS
+![percobaan xss1](Week12-Xss_test.png)
+![percobaan xss2](Week12-Xss_test2.png)
+
+- Percobaan SQL Injection:
+![percobaan sqli1](Week12-SQLI_test.png)
+![percobaan sqli2](Week12-SQLI_test2.png)
+
+- sanitasi:
+![ss 1](week12-HasilSanitasi.png)
+![ss 2](week12-HasilSanitasiDiterima.png)
