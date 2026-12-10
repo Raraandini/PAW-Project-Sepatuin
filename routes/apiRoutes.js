@@ -1,9 +1,12 @@
 // Routes: endpoint API (mengarahkan URL ke controller)
 const express = require('express');
 const router = express.Router();
+const sanitizeBody = require('../middlewares/sanitizeBody');
 const statusController = require('../controllers/statusController');
 const produkController = require('../controllers/produkController');
 const komentarController = require('../controllers/komentarController');
+
+router.use(sanitizeBody);
 
 router.get('/status', statusController.getStatus);
 
