@@ -81,55 +81,56 @@ All files                         |   95.72 |    94.41 |   95.08 |   95.62 |
 
 ## 5. Validasi dan Sanitasi
 
-## 5. Validasi dan Sanitasi
-
 - **Validasi Input Server-Side:**
   - **Skenario 1 — Satu Field Wajib Kosong (`nama: ""`, `harga: -50000`, `stok: -1`):** Pengujian dilakukan dengan mengirim request langsung ke endpoint `POST /api/produk` melewati validasi HTML frontend. Backend berhasil menolak request dengan status `400 Bad Request` dan pesan `"nama, kategori, dan harga wajib diisi"` (**AMAN**).
     ![Bukti Validasi Server-Side](week12-ValidasiServerSide.png)
   - **Skenario 2 — Input Kosong Langsung (`{}`):** Pengiriman body JSON kosong langsung ke `POST /api/produk` berhasil ditolak oleh server dengan respons error `"nama, kategori, dan harga wajib diisi"` (**AMAN**).
-  - **Skenario 3 — Angka Sangat Besar (`harga: 999999999999999`, `stok: 999999999`):** Masih diterima oleh server (`status: ok`) dan otomatis terpotong oleh batas tipe data kolom database menjadi `9999999999.99` (**KURANG KETAT** — perlu ditambahkan validasi batas maksimum angka di backend).
-  - **Skenario 4 — Tipe Data Tidak Sesuai (`harga: "seratusribu"`, `stok: "sepuluh"`):** Masih diterima oleh server (`status: ok`) dan otomatis terkonversi menjadi `0` (**KURANG KETAT** — perlu ditambahkan validasi tipe numerik ketat agar langsung mengembalikan HTTP `400 Bad Request`).
+  - **Skenario 3 — Angka Sangat Besar (`harga: 999999999999999`, `stok: 999999999`):** Pada pengujian awal sempat diterima server dan terpotong oleh batas kolom database (`9999999999.99`). Setelah ditambahkan validasi batas maksimum di `controllers/produkController.js`, request kini langsung ditolak dengan status `400 Bad Request` dan pesan `"harga harus berupa angka valid antara 0 sampai 100.000.000"` (**AMAN — Setelah Perbaikan**).
+  - **Skenario 4 — Tipe Data Tidak Sesuai (`harga: "seratusribu"`, `stok: "sepuluh"`):** Pada pengujian awal sempat diterima server dan terkonversi menjadi `0`. Setelah ditambahkan validasi tipe numerik ketat di `controllers/produkController.js`, request kini langsung ditolak dengan status `400 Bad Request` dan pesan `"harga harus berupa angka valid antara 0 sampai 100.000.000"` (**AMAN — Setelah Perbaikan**).
     ![Bukti Validasi Server-Side Tambahan](week12-ValidasiServerSide2.png)
 
 - **Aturan Validasi dan Sanitasi yang Ditambahkan:**
-  Diterapkan pada folder `middlewares`, file `sanitizeBody.js`, untuk membersihkan karakter berbahaya dan memastikan input diproses dengan aman sebelum masuk ke controller.
+  - **Sanitasi Input (`middlewares/sanitizeBody.js`):** Menghapus spasi berlebih di awal/akhir teks (*trimming*) dan menolak input yang mengandung tag HTML atau atribut event berbahaya sebelum masuk ke controller.
+  - **Validasi Numerik Server-Side (`controllers/produkController.js`):** Memastikan field `harga` berupa angka valid dalam rentang `0`–`100.000.000` dan `stok` berupa bilangan bulat dalam rentang `0`–`100.000`, serta langsung mengembalikan HTTP `400 Bad Request` jika tidak sesuai.
 
 - **Contoh Input yang Ditolak dan Diterima:**
-  - **Contoh input yang ditolak:**
-    ![Contoh yg ditolak](week12-HasilSanitasi.png)
-  - **Contoh input yang diterima:**
-    ![Contoh yg diterima](week12-HasilSanitasiDiterima.png)
+  - **Contoh input yang ditolak:** Input mengandung tag HTML berbahaya (`<script>alert(1)</script>`) langsung ditolak oleh middleware sanitasi dengan status `400 Bad Request` dan pesan `"Input tidak boleh mengandung tag HTML atau atribut event berbahaya"` (**AMAN**).
+    ![Contoh input yang ditolak](week12-HasilSanitasi.png)
+  - **Contoh input yang diterima:** Input valid dengan spasi berlebih di awal dan akhir (`"   contoh produk   "`, `"   Casual   "`) berhasil diproses (`201 Created`) dengan spasi yang tidak diperlukan otomatis dihapus (*trimmed*) menjadi `"contoh produk"` dan `"Casual"` tanpa mengubah makna data (**AMAN**).
+    ![Contoh input yang diterima](week12-HasilSanitasiDiterima.png)
 
 ## 6. Tabel Analisis Temuan
 
 | Temuan | Kondisi sebelum | Bukti | Perbaikan | Tes |
 |---|---|---|---|---|
-| Belum ada sanitasi body API | `req.body` langsung diteruskan ke model tanpa pembersihan input | `routes/apiRoutes.js` & hasil uji bagian 5 | Tambah `middlewares/sanitizeBody.js` di `apiRoutes.js` | `sanitizeBody.test.js` (5 passed) |
-| Potensi XSS pada input & DOM | Input `<script>` / `on*=` berisiko dieksekusi di browser | Payload `<script>alert(1)</script>` & `onmouseover` | Tolak `<`/`>` & `on*=`, pakai `textContent` + CSP | `xss.test.js` (5 passed) |
-| Potensi SQL Injection | Query raw string rentan manipulasi SQL | Uji `` `OR`1`=`1 `` & `` `OR`1`=`1-- `` (bagian 3) | Parameterized query lewat Sequelize ORM | `products.test.js` & `komentar.test.js` (passed) |
-| Header keamanan HTTP minim | `X-Powered-By` tampil, rentan clickjacking & MIME sniffing | Header respons default Express | `app.disable('x-powered-by')` & `securityHeaders.js` | `xss.test.js` (header check passed) |
+| Validasi numerik `POST /api/produk` kurang ketat | Angka sangat besar (`999999999999999`) dan string (`"seratusribu"`) lolos dan tersimpan ke database | Pengujian awal `POST /api/produk` (bagian 5) | Tambah validasi numerik ketat & batas maksimum `harga`/`stok` di `controllers/produkController.js` | Uji ulang PowerShell (`400 Bad Request` pada semua skenario) |
+| Belum ada sanitasi body API | `req.body` langsung diteruskan ke model tanpa pembersihan input | `routes/apiRoutes.js` & hasil uji bagian 5 | Tambah `middlewares/sanitizeBody.js` di `apiRoutes.js` | `sanitizeBody.test.js` (5 passed) & Postman (`201`/`400`) |
+| Potensi XSS pada input & DOM | Input `<script>` / `on*=` berisiko dieksekusi di browser | Payload `<script>alert('XSS dari ' + document.cookie)</script>` & `onmouseover` | Tolak `<`/`>` & `on*=`, pakai `textContent`, auto-escape `<%= %>`, + CSP | `xss.test.js` (5 passed) & uji browser |
+| Potensi SQL Injection | Query raw string rentan manipulasi SQL | Uji `' OR '1'='1` & `' OR '1'='1'--` (bagian 3) | *Parameterized query* lewat Sequelize ORM | `products.test.js`, `komentar.test.js`, & uji pencarian (`0 hasil`) |
+| Header keamanan HTTP minim | `X-Powered-By` tampil, rentan *clickjacking* & MIME *sniffing* | Header respons default Express | `app.disable('x-powered-by')` & `middlewares/securityHeaders.js` | `xss.test.js` (header check passed) |
 
 ## 7. Kesimpulan
 
-Pada aplikasi web ini, celah yang paling beresiko adalah XSS dan SQL Injection melalui input pengguna yang tidak tervalidasi (seperti body request produk, komentar, maupun parameter pencarian), karena dapat mengeksekusi skrip berbahaya di sisi klien atau memanipulasi data di database. Langkah yang paling efektif untuk mencegahnya adalah menerapkan pertahanan berlapis, yaitu melakukan sanitasi serta penolakan input berbahaya di sisi server melalui middleware `sanitizeBody.js` sebelum mencapai controller, menggunakan *parameterized query* lewat ORM Sequelize untuk menutup celah SQL Injection, merender data dinamis di frontend menggunakan `textContent` alih-alih `innerHTML`, serta memperkuat proteksi di sisi browser dengan header keamanan HTTP termasuk `Content-Security-Policy` (`securityHeaders.js`).
-
+Pada aplikasi web Sepatuin, celah yang paling berisiko adalah **XSS**, **SQL Injection**, dan **input tidak valid** melalui form maupun endpoint API (seperti data produk, komentar, pencarian, dan Chat AI), karena dapat mengeksekusi skrip berbahaya di sisi klien, memanipulasi query database, atau merusak integritas data. Langkah paling efektif untuk mencegahnya adalah menerapkan pertahanan berlapis (*defense in depth*): melakukan sanitasi input di `middlewares/sanitizeBody.js`, menambahkan validasi numerik ketat di `controllers/produkController.js`, menggunakan *parameterized query* melalui Sequelize ORM, merender output dengan auto-escape EJS (`<%= %>`) serta `textContent` di frontend, dan memasang header keamanan HTTP termasuk `Content-Security-Policy` (`middlewares/securityHeaders.js`). Sebagai pengembangan keamanan lanjutan, disarankan menambahkan autentikasi/login admin untuk membatasi akses endpoint CRUD produk (`POST`, `PUT`, `DELETE /api/produk`).
 
 ## 8. Lampiran
 
-- percobaan XSS
-![percobaan xss1](Week12-Xss_test.png)
-![percobaan xss2](Week12-Xss_test2.png)
+- **Percobaan XSS:**
+  ![Percobaan XSS 1](Week12-Xss_test.png)
+  ![Percobaan XSS 2](Week12-Xss_test2.png)
 
-- Percobaan SQL Injection:
-![percobaan sqli1](Week12-SQLI_test.png)
-![percobaan sqli2](Week12-SQLI_test2.png)
+- **Percobaan SQL Injection:**
+  ![Percobaan SQL Injection 1](Week12-SQLI_test.png)
+  ![Percobaan SQL Injection 2](Week12-SQLI_test2.png)
 
-- sanitasi:
-![ss 1](week12-HasilSanitasi.png)
-![ss 2](week12-HasilSanitasiDiterima.png)
+- **Sanitasi Input:**
+  ![Sanitasi Ditolak](week12-HasilSanitasi.png)
+  ![Sanitasi Diterima](week12-HasilSanitasiDiterima.png)
 
-- HTML Escaping (`<%= %>` vs `<%- %>`):
-![Perbandingan HTML Escaping](week12-HtmlEscaping.png)
+- **HTML Escaping (`<%= %>` vs `<%- %>`):**
+  ![Perbandingan HTML Escaping 1](week12-HtmlEscaping.png)
+  ![Perbandingan HTML Escaping 2](week12-HtmlEscaping2.png)
 
-- Validasi Input Server-Side:
-![Bukti Validasi Server-Side](week12-ValidasiServerSide.png)
+- **Validasi Input Server-Side:**
+  ![Bukti Validasi Server-Side 1](week12-ValidasiServerSide.png)
+  ![Bukti Validasi Server-Side 2](week12-ValidasiServerSide2.png)
