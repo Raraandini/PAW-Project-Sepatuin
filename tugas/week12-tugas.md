@@ -53,10 +53,13 @@ All files                         |   95.72 |    94.41 |   95.08 |   95.62 |
 
 ## 3. Analisis SQL Injection
 
-- Payload yang diuji: `OR`1`=`1 dan `OR`1`=`1--
-- Respons dan bukti database tidak tersentuh:
-![Bukti satu](Week12-SQLI_test.png)
-![Bukti satu](Week12-SQLI_test2.png)
+- **Payload yang diuji:** `' OR '1'='1` (pada kolom pencarian produk) dan `' OR '1'='1'--` (pada chatbot).
+- **Hasil Pengamatan & Status (`AMAN`):**
+  - Input SQL injection tidak memengaruhi struktur maupun hasil query pencarian (aplikasi tetap menampilkan `0 hasil` / `"tidak ditemukan"`, bukan seluruh isi tabel database).
+  - Backend menggunakan **Sequelize ORM** yang secara default menerapkan *parameterized query / prepared statement*, sehingga seluruh input pengguna diperlakukan murni sebagai data (nilai pencarian), bukan bagian dari perintah SQL.
+- **Bukti Pengujian:**
+  ![Bukti SQL Injection - Pencarian](Week12-SQLI_test.png)
+  ![Bukti SQL Injection - Chatbot](Week12-SQLI_test2.png)
 
 ## 4. Analisis XSS dan Output
 
@@ -66,24 +69,36 @@ All files                         |   95.72 |    94.41 |   95.08 |   95.62 |
   - **Payload 2 (`<img src=x onerror=alert(1)>`):** Pada output `<%- %>`, elemen gambar diproses oleh browser (muncul ikon gambar rusak/*broken image*) dan langsung mengeksekusi event handler `onerror=alert(1)` yang memunculkan pop-up `1` (**RENTAN**). Sedangkan pada `<%= %>`, elemen tidak diproses browser dan hanya tampil sebagai teks biasa (**AMAN**).
     ![Perbandingan HTML Escaping - Img](week12-HtmlEscaping2.png)
   - **Kesimpulan Auto-Escape:** Output yang berasal dari input pengguna wajib menggunakan auto-escape (`<%= %>`) secara default agar browser tidak menafsirkan input sebagai kode HTML atau JavaScript berbahaya (mencegah serangan XSS). Pada kode produksi (`views/homepage.ejs`), seluruh output input pengguna telah dipastikan menggunakan `<%= %>`.
-- Payload yang diuji: `<div onmouseover="alert(1)">tes</div>` dan `<script>alert(1)</script>`
-- Sink yang digunakan (textContent atau innerHTML), dan alasannya:
-onmouseover jadi alert langsung jalan karna baca event mouse, lalu script alert(1), cara classic XSS, paling cepat
-- Peran CSP:
-berperan sebagai lapisan pertahanan di sisi browser untuk membatasi sumber daya apa saja yang boleh dimuat dan dijalankan oleh halaman web, terutama untuk mengurangi resiko XSS dan clickjacking.
+
+- **Pengujian XSS (Pencarian, Chat AI, & Automated Test — AMAN):**
+  - **Payload yang diuji:** `<script>alert('XSS dari ' + document.cookie)</script>` (pada fitur Chat AI & `tests/keamanan/xss.test.js`), `<script>alert(1)</script>`, dan `<div onmouseover="alert(1)">tes</div>` (pada kolom pencarian).
+  - **Hasil Pengamatan:** Seluruh script tidak dieksekusi oleh browser dan hanya tampil sebagai teks biasa. Output dari Chat AI juga ditampilkan secara aman, dan seluruh 5 skenario pada `tests/keamanan/xss.test.js` berhasil lulus (*passed*).
+  - **Sink yang digunakan (`textContent` vs `innerHTML`) dan alasannya:** Aplikasi menggunakan **`textContent`** (`bubble.textContent = text` pada Chat AI dan `isi.textContent = k.isi` pada komentar), bukan `innerHTML`, agar browser merender data dinamis murni sebagai teks biasa dan tidak mem-parsing tag HTML maupun event handler seperti `onmouseover` atau `<script>`. Di sisi backend (`controllers/komentarController.js`), input yang mengandung `<` atau `>` juga langsung ditolak dengan status `400 Bad Request`.
+  - **Peran CSP:** Middleware `middlewares/securityHeaders.js` menerapkan header `Content-Security-Policy` (beserta `X-Content-Type-Options: nosniff` dan `X-Frame-Options: DENY`) sebagai lapisan pertahanan tambahan di sisi browser untuk membatasi sumber daya apa saja yang boleh dimuat dan dijalankan oleh halaman web, terutama untuk mengurangi risiko XSS dan clickjacking.
+  - **Bukti Pengujian XSS:**
+    ![Bukti Pengujian XSS - Pencarian](Week12-Xss_test.png)
+    ![Bukti Pengujian XSS - Chat AI & Vitest](Week12-Xss_test2.png)
 
 ## 5. Validasi dan Sanitasi
 
-- Validasi Input Server-Side (**AMAN**): 
-Pengujian dilakukan dengan mengirim request langsung ke endpoint `POST /api/produk` menggunakan field `nama` kosong dan `harga` negatif (melewati validasi HTML frontend), dan backend tetap menolak request tersebut dengan status `400 Bad Request` (`"nama, kategori, dan harga wajib diisi"`).
-!![Bukti Validasi Server-Side](week12-ValidasiServerSide.png)
-- Aturan validasi yang Anda tambahkan atau ubah:
-ada di folder `middlewares`, file `sanitizeBody.js`
-- Contoh input yang ditolak dan yang diterima:
-Contoh yg ditolak:
-![Contoh yg ditolak](week12-HasilSanitasi.png)
-Contoh yg diterima:
-![Contoh yg diterima](week12-HasilSanitasiDiterima.png)
+## 5. Validasi dan Sanitasi
+
+- **Validasi Input Server-Side:**
+  - **Skenario 1 — Satu Field Wajib Kosong (`nama: ""`, `harga: -50000`, `stok: -1`):** Pengujian dilakukan dengan mengirim request langsung ke endpoint `POST /api/produk` melewati validasi HTML frontend. Backend berhasil menolak request dengan status `400 Bad Request` dan pesan `"nama, kategori, dan harga wajib diisi"` (**AMAN**).
+    ![Bukti Validasi Server-Side](week12-ValidasiServerSide.png)
+  - **Skenario 2 — Input Kosong Langsung (`{}`):** Pengiriman body JSON kosong langsung ke `POST /api/produk` berhasil ditolak oleh server dengan respons error `"nama, kategori, dan harga wajib diisi"` (**AMAN**).
+  - **Skenario 3 — Angka Sangat Besar (`harga: 999999999999999`, `stok: 999999999`):** Masih diterima oleh server (`status: ok`) dan otomatis terpotong oleh batas tipe data kolom database menjadi `9999999999.99` (**KURANG KETAT** — perlu ditambahkan validasi batas maksimum angka di backend).
+  - **Skenario 4 — Tipe Data Tidak Sesuai (`harga: "seratusribu"`, `stok: "sepuluh"`):** Masih diterima oleh server (`status: ok`) dan otomatis terkonversi menjadi `0` (**KURANG KETAT** — perlu ditambahkan validasi tipe numerik ketat agar langsung mengembalikan HTTP `400 Bad Request`).
+    ![Bukti Validasi Server-Side Tambahan](week12-ValidasiServerSide2.png)
+
+- **Aturan Validasi dan Sanitasi yang Ditambahkan:**
+  Diterapkan pada folder `middlewares`, file `sanitizeBody.js`, untuk membersihkan karakter berbahaya dan memastikan input diproses dengan aman sebelum masuk ke controller.
+
+- **Contoh Input yang Ditolak dan Diterima:**
+  - **Contoh input yang ditolak:**
+    ![Contoh yg ditolak](week12-HasilSanitasi.png)
+  - **Contoh input yang diterima:**
+    ![Contoh yg diterima](week12-HasilSanitasiDiterima.png)
 
 ## 6. Tabel Analisis Temuan
 
