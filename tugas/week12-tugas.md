@@ -1,4 +1,4 @@
-# Template Laporan: Keamanan Dasar Aplikasi Web (Pertemuan 12)
+#  Laporan: Keamanan Dasar Aplikasi Web (Pertemuan 12)
 
 ## 1. Identitas
 
@@ -6,12 +6,12 @@ Nama, NIM, kelas, dan tanggal praktikum.
 |Nama|NIM|Kelas|Tanggal Praktikum|
 |---|---|---|---|
 |Yusar Muhammad Fakhri|20250140127|C|10 Desember 2026|
-|Zidan|20250140xxx|C||
-|Ally|20250140xxx|C||
-|Fitri|20250140xxx|C||
-|xxxx|xxxxxxxxxx|C||
-|xxxx|xxxxxxxxxx|C||
-|xxxx|xxxxxxxxxx|C||
+|Muhammad Zidan Fathun Najja|20250140142|C|10 Desember 2026|
+|Ally Cahhyo Virmansyah|20250140147|C|10 Desember 2026|
+|Ahmad Fitri Riadi Rizki|20250140130|C|10 Desember 2026|
+|Rara Andini Batrisyia|20240140152|C|10 Desember 2026|
+|Miftahul Jannah|20240140191|C|10 Desember 2026|
+|Beby Ayu Verananda|20240140246|C|10 Desember 2026|
 
 ## 2. Ringkasan Hasil Tes
 
@@ -60,6 +60,9 @@ All files                         |   95.72 |    94.41 |   95.08 |   95.62 |
 
 ## 4. Analisis XSS dan Output
 
+- Perbandingan HTML Escaping (`<%= %>` vs `<%- %>`):
+  Menggunakan `<%= %>` (auto-escape) mengubah karakter khusus HTML (`<`, `>`) menjadi entitas teks biasa sehingga aman (**AMAN**), sedangkan `<%- %>` merender tag `<b>apa gitu</b>` menjadi HTML mentah yang diproses oleh browser (**RENTAN**). Pada kode produksi (`views/homepage.ejs`) telah dipastikan menggunakan `<%= %>`.
+![Perbandingan HTML Escaping](week12-HtmlEscaping.png)
 - Payload yang diuji: <div onmouseover="alert(1)">tes</div>  dan <script>alert(1)</script>
 - Sink yang digunakan (textContent atau innerHTML), dan alasannya:
 onmouseover jadi alert langsung jalan karna baca event mouse, lalu script alert(1), cara classic XSS, paling cepat
@@ -68,6 +71,9 @@ berperan sebagai lapisan pertahanan di sisi browser untuk membatasi sumber daya 
 
 ## 5. Validasi dan Sanitasi
 
+- Validasi Input Server-Side (**AMAN**): 
+Pengujian dilakukan dengan mengirim request langsung ke endpoint `POST /api/produk` menggunakan field `nama` kosong dan `harga` negatif (melewati validasi HTML frontend), dan backend tetap menolak request tersebut dengan status `400 Bad Request` (`"nama, kategori, dan harga wajib diisi"`).
+!![Bukti Validasi Server-Side](week12-ValidasiServerSide.png)
 - Aturan validasi yang Anda tambahkan atau ubah:
 ada di folder `middlewares`, file `sanitizeBody.js`
 - Contoh input yang ditolak dan yang diterima:
@@ -103,3 +109,9 @@ Pada aplikasi web ini, celah yang paling beresiko adalah XSS dan SQL Injection m
 - sanitasi:
 ![ss 1](week12-HasilSanitasi.png)
 ![ss 2](week12-HasilSanitasiDiterima.png)
+
+- HTML Escaping (`<%= %>` vs `<%- %>`):
+![Perbandingan HTML Escaping](week12-HtmlEscaping.png)
+
+- Validasi Input Server-Side:
+![Bukti Validasi Server-Side](week12-ValidasiServerSide.png)
