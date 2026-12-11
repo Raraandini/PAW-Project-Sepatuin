@@ -58,9 +58,21 @@ exports.getProdukById = async (req, res) => {
 // POST /api/produk
 exports.createProduk = async (req, res) => {
   try {
-    const { nama, kategori, harga } = req.body;
-    if (!nama || !kategori || harga === undefined) {
+    const { nama, kategori, harga, stok } = req.body;
+    if (!nama || !kategori || harga === undefined || harga === null || harga === '') {
       return res.status(400).json({ status: 'error', message: 'nama, kategori, dan harga wajib diisi' });
+    }
+
+    const hargaNum = Number(harga);
+    if (typeof harga === 'boolean' || !Number.isFinite(hargaNum) || hargaNum < 0 || hargaNum > 100000000) {
+      return res.status(400).json({ status: 'error', message: 'harga harus berupa angka valid antara 0 sampai 100.000.000' });
+    }
+
+    if (stok !== undefined && stok !== null && stok !== '') {
+      const stokNum = Number(stok);
+      if (typeof stok === 'boolean' || !Number.isInteger(stokNum) || stokNum < 0 || stokNum > 100000) {
+        return res.status(400).json({ status: 'error', message: 'stok harus berupa bilangan bulat antara 0 sampai 100.000' });
+      }
     }
 
     const item = await Produk.create(req.body);
