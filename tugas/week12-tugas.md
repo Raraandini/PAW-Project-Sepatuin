@@ -60,10 +60,13 @@ All files                         |   95.72 |    94.41 |   95.08 |   95.62 |
 
 ## 4. Analisis XSS dan Output
 
-- Perbandingan HTML Escaping (`<%= %>` vs `<%- %>`):
-  Menggunakan `<%= %>` (auto-escape) mengubah karakter khusus HTML (`<`, `>`) menjadi entitas teks biasa sehingga aman (**AMAN**), sedangkan `<%- %>` merender tag `<b>apa gitu</b>` menjadi HTML mentah yang diproses oleh browser (**RENTAN**). Pada kode produksi (`views/homepage.ejs`) telah dipastikan menggunakan `<%= %>`.
-![Perbandingan HTML Escaping](week12-HtmlEscaping.png)
-- Payload yang diuji: <div onmouseover="alert(1)">tes</div>  dan <script>alert(1)</script>
+- **Perbandingan HTML Escaping (`<%= %>` vs `<%- %>`):**
+  - **Payload 1 (`<b>apa gitu</b>`):** Pada output `<%- %>` (Raw HTML), tag `<b>` diproses oleh browser sehingga teks berubah menjadi **tebal** (**RENTAN**). Sedangkan pada `<%= %>` (Auto-Escape), karakter khusus HTML (`<`, `>`) diubah menjadi entitas teks sehingga tag tampil utuh sebagai teks biasa (**AMAN**).
+    ![Perbandingan HTML Escaping - Bold](week12-HtmlEscaping.png)
+  - **Payload 2 (`<img src=x onerror=alert(1)>`):** Pada output `<%- %>`, elemen gambar diproses oleh browser (muncul ikon gambar rusak/*broken image*) dan langsung mengeksekusi event handler `onerror=alert(1)` yang memunculkan pop-up `1` (**RENTAN**). Sedangkan pada `<%= %>`, elemen tidak diproses browser dan hanya tampil sebagai teks biasa (**AMAN**).
+    ![Perbandingan HTML Escaping - Img](week12-HtmlEscaping2.png)
+  - **Kesimpulan Auto-Escape:** Output yang berasal dari input pengguna wajib menggunakan auto-escape (`<%= %>`) secara default agar browser tidak menafsirkan input sebagai kode HTML atau JavaScript berbahaya (mencegah serangan XSS). Pada kode produksi (`views/homepage.ejs`), seluruh output input pengguna telah dipastikan menggunakan `<%= %>`.
+- Payload yang diuji: `<div onmouseover="alert(1)">tes</div>` dan `<script>alert(1)</script>`
 - Sink yang digunakan (textContent atau innerHTML), dan alasannya:
 onmouseover jadi alert langsung jalan karna baca event mouse, lalu script alert(1), cara classic XSS, paling cepat
 - Peran CSP:
