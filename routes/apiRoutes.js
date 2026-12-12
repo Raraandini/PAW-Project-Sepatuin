@@ -5,6 +5,12 @@ const sanitizeBody = require('../middlewares/sanitizeBody');
 const statusController = require('../controllers/statusController');
 const produkController = require('../controllers/produkController');
 const komentarController = require('../controllers/komentarController');
+const { requireAuth, requireAdmin } = require('../middlewares/authMiddleware');
+
+// Contoh pemasangan pada route produk:
+router.post('/produk', requireAuth, requireAdmin, produkController.createProduk);
+router.put('/produk/:id', requireAuth, requireAdmin, produkController.updateProduk);
+router.delete('/produk/:id', requireAuth, requireAdmin, produkController.deleteProduk);
 
 router.use(sanitizeBody);
 

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar - Sepatuin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #FCE4EC; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #fff; padding: 2rem; border-radius: 16px; box-shadow: 0 8px 24px rgba(194,24,91,0.12); width: 100%; max-width: 380px; }
+    h2 { color: #C2185B; margin-top: 0; text-align: center; }
+    label { display: block; margin-top: 1rem; font-size: 0.9rem; font-weight: 600; color: #333; }
+    input { width: 100%; padding: 0.7rem; margin-top: 0.3rem; border: 1px solid #F48FB1; border-radius: 8px; box-sizing: border-box; }
+    button { width: 100%; padding: 0.8rem; margin-top: 1.5rem; background: #E91E63; color: #fff; border: none; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #C2185B; }
+    .msg { margin-top: 1rem; text-align: center; font-size: 0.9rem; color: #D32F2F; }
+    .link { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+    .link a { color: #C2185B; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Daftar Akun Sepatuin</h2>
+    <form id="registerForm">
+      <label>Nama Lengkap</label>
+      <input type="text" id="nama" required placeholder="Nama kamu">
+      <label>Email</label>
+      <input type="email" id="email" required placeholder="nama@email.com">
+      <label>Password</label>
+      <input type="password" id="password" required minlength="6" placeholder="Minimal 6 karakter">
+      <button type="submit">Daftar</button>
+    </form>
+    <div id="msg" class="msg"></div>
+    <div class="link">Sudah punya akun? <a href="/login">Masuk di sini</a></div>
+  </div>
+
+  <script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nama: document.getElementById('nama').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        window.location.href = '/login';
+      } else {
+        msg.textContent = data.message || 'Registrasi gagal';
+      }
+    });
+  </script>
+</body>
+</html>

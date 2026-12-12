@@ -50,6 +50,7 @@
     </div>
   </section>
 
+  <% if (user && user.role === 'admin') { %>
   <!-- MANAJEMEN PRODUK -->
   <section class="container pb-5" id="manajemen-produk">
 
@@ -128,6 +129,7 @@
     </div>
 
   </section>
+  <% } %>
 
   <!-- MODAL TAMBAH / EDIT -->
   <div class="modal fade" id="modalProduk" tabindex="-1" aria-labelledby="judulModal" aria-hidden="true">

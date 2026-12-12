@@ -1,16 +1,21 @@
 // Entry point: inisialisasi Express, pasang middleware, routes, dan jalankan server
 const express = require('express');
 const path = require('path');
+const cookieParser = require('cookie-parser');
 const config = require('./config/config');
 const logger = require('./middlewares/logger');
 const { securityHeaders } = require('./middlewares/securityHeaders');
+const { attachUser } = require('./middlewares/authMiddleware');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chat.routes');
 const webRoutes = require('./routes/webRoutes');
+const authRoutes = require('./routes/authRoutes');
 const { initDatabase } = require('./models/db_model');
+const User = require('./models/userModel');
 
 const app = express();
 app.disable('x-powered-by');
+app.set('json spaces', 2);
 
 // View engine EJS
 app.set('view engine', 'ejs');
@@ -24,7 +29,13 @@ app.locals.chatbaseId = config.chatbaseId;
 app.use(logger);
 app.use(securityHeaders);
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(attachUser);
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Routes Auth (/login, /register, /api/auth/*)
+app.use('/', authRoutes);
 
 // Endpoint chat AI ada di routes/chat.routes.js
 app.use('/api/chat', chatRoutes);
@@ -32,7 +43,7 @@ app.use('/api/chat', chatRoutes);
 // Semua endpoint API ada di routes/apiRoutes.js
 app.use('/api', apiRoutes);
 
-// Halaman web1
+// Halaman web
 app.use('/', webRoutes);
 
 // 404 handler
@@ -55,6 +66,7 @@ app.use((err, req, res, next) => {
 async function startServer() {
   try {
     await initDatabase();
+    await User.sync();
     app.listen(config.port, () => {
       console.log(`Server berjalan di http://localhost:${config.port}`);
     });

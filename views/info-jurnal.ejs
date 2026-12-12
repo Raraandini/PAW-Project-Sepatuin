@@ -2,33 +2,131 @@
 <%- include('partials/navbar') %>
 
 <main class="container py-5">
-  <h1 class="h3 mb-4">Implementasi Custom Chatbot GPT dengan Chatbase pada Website E-Commerce Sepatu</h1>
 
-  <section class="mb-5">
-    <h2 class="h5">Ringkasan jurnal</h2>
-    <table class="table table-sm">
-      <tbody>
-        <tr><th scope="row" style="width: 12rem;">Penulis</th><td>M. Alfin, Albert Ramadhan Manik, Muhammad Budi Akbar, Ririn Amelia Br Siregar, Adidtya Perdana</td></tr>
-        <tr><th scope="row">Asal instansi</th><td>Ilmu Komputer, Universitas Negeri Medan</td></tr>
-        <tr><th scope="row">Terbit</th><td>Agustus 2025, JATI Vol. 9 No. 4</td></tr>
-      </tbody>
-    </table>
-    <p>Jurnal ini membahas chatbot custom berbasis GPT melalui Chatbase pada website e-commerce sepatu Sepatuin. Chatbot menjawab pertanyaan produk, stok, harga, dan proses pembelian, lalu diuji dengan Black Box Testing.</p>
+  <!-- HEADER & NAVIGASI INTERNAL -->
+  <header class="mb-4 pb-3 border-bottom">
+    <h1 class="fw-bold mb-2">Implementasi Custom Chatbot GPT dengan Chatbase pada Website E-Commerce Sepatu</h1>
+    <p class="text-muted mb-3">Review Jurnal Pilihan — Kelompok 4 Kelas C</p>
+
+    <nav aria-label="Navigasi bagian halaman" class="d-flex flex-wrap gap-2">
+      <a href="#about" class="btn btn-sm btn-outline-primary">Ringkasan Jurnal</a>
+      <a href="#kekuatan" class="btn btn-sm btn-outline-primary">Kekuatan</a>
+      <a href="#kekurangan" class="btn btn-sm btn-outline-primary">Kekurangan</a>
+      <a href="#anggota" class="btn btn-sm btn-outline-primary">Anggota Kelompok</a>
+    </nav>
+  </header>
+
+  <!-- 1. ABOUT / RINGKASAN JURNAL -->
+  <section id="about" class="mb-5">
+    <article>
+      <h2 class="h4 fw-bold mb-3">Ringkasan Jurnal</h2>
+
+      <table class="table table-bordered bg-white mb-3">
+        <tbody>
+          <tr>
+            <th scope="row" style="width: 220px;">Penulis</th>
+            <td>M. Alfin, Albert Ramadhan Manik, Muhammad Budi Akbar, Ririn Amelia Br Siregar, Adidtya Perdana</td>
+          </tr>
+          <tr>
+            <th scope="row">Asal Instansi</th>
+            <td>Ilmu Komputer, Universitas Negeri Medan</td>
+          </tr>
+          <tr>
+            <th scope="row">Tahun Terbit</th>
+            <td>Agustus 2025 — JATI Vol. 9 No. 4</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Jurnal ini membahas penerapan teknologi kecerdasan buatan berbasis <em>Generative Pre-trained Transformer</em> (GPT)
+        yang diintegrasikan secara <em>custom</em> menggunakan platform <strong>Chatbase</strong> pada website e-commerce sepatu lokal
+        bernama <strong>Sepatuin</strong>. Chatbot dilatih menggunakan data spesifik toko (deskripsi produk, ukuran, harga, kebijakan
+        pengembalian, dan FAQ) untuk menggantikan chatbot konvensional berbasis aturan kaku, lalu diuji fungsionalitasnya
+        menggunakan metode <strong>Black Box Testing</strong>.
+      </p>
+    </article>
   </section>
 
-  <section class="mb-5">
-    <h2 class="h5">Anggota kelompok</h2>
+  <!-- 2. KEKUATAN JURNAL -->
+  <section id="kekuatan" class="mb-5">
+    <h2 class="h4 fw-bold mb-3">Kekuatan (Kelebihan) Jurnal</h2>
+    <ul class="list-group">
+      <li class="list-group-item">
+        <strong>Pengujian menyeluruh dan berhasil:</strong> Dengan metode <em>Black Box Testing</em>, seluruh 8 skenario pengujian (pertanyaan umum, spesifik produk, harga, data pribadi, produk tidak tersedia, transaksi, pertanyaan tak dikenal, dan input tidak valid) dinyatakan berhasil.
+      </li>
+      <li class="list-group-item">
+        <strong>Respons cepat dan kontekstual:</strong> Chatbot berbasis GPT mampu memahami konteks percakapan jauh lebih baik dibandingkan chatbot konvensional yang hanya mengandalkan pencocokan kata kunci.
+      </li>
+      <li class="list-group-item">
+        <strong>Implementasi jelas dan terdokumentasi:</strong> Tahapan integrasi Chatbase ke website dijelaskan secara rinci mulai dari pelatihan data, pembuatan agent, penyalinan kode konfigurasi, hingga penempatan widget di halaman website.
+      </li>
+      <li class="list-group-item">
+        <strong>Nilai tambah bagi bisnis:</strong> Mengotomatisasi layanan pelanggan (FAQ, cek stok, rekomendasi, hingga panduan transaksi) sehingga mengurangi beban kerja manual dan meningkatkan efisiensi operasional.
+      </li>
+      <li class="list-group-item">
+        <strong>Kepatuhan privasi:</strong> Dalam pengujian, chatbot merespons permintaan data pribadi sesuai kebijakan privasi yang diterapkan.
+      </li>
+    </ul>
+  </section>
+
+  <!-- 3. KEKURANGAN JURNAL -->
+  <section id="kekurangan" class="mb-5">
+    <h2 class="h4 fw-bold mb-3">Kekurangan (Keterbatasan) Jurnal</h2>
+    <ul class="list-group">
+      <li class="list-group-item">
+        <strong>Belum ada rekomendasi alternatif otomatis:</strong> Saat produk yang ditanyakan tidak tersedia, chatbot hanya mengarahkan pengguna untuk mengecek katalog dan belum memberikan rekomendasi produk alternatif secara otomatis.
+      </li>
+      <li class="list-group-item">
+        <strong>Belum diuji dengan pengguna nyata:</strong> Evaluasi hanya menggunakan <em>Black Box Testing</em> oleh peneliti; belum ada pengujian langsung dengan pelanggan asli (<em>User Acceptance Testing</em>) untuk mengukur efektivitas di dunia nyata.
+      </li>
+      <li class="list-group-item">
+        <strong>Pemahaman konteks kompleks masih terbatas:</strong> Penulis menyarankan pengembangan lanjutan agar chatbot dapat memahami percakapan dengan konteks yang lebih kompleks.
+      </li>
+      <li class="list-group-item">
+        <strong>Ketergantungan pada platform pihak ketiga:</strong> Karena berbasis Chatbase, performa dan keamanan chatbot bergantung pada layanan eksternal tersebut, bukan sistem yang dibangun sendiri.
+      </li>
+      <li class="list-group-item">
+        <strong>Ruang lingkup studi kasus terbatas:</strong> Penelitian hanya menguji pada satu website e-commerce sepatu (Sepatuin), sehingga generalisasi hasil ke jenis e-commerce lain masih perlu dikaji lebih lanjut.
+      </li>
+    </ul>
+  </section>
+
+  <!-- ASIDE: SARAN PENGEMBANGAN -->
+  <aside class="alert alert-light border mb-5">
+    <h2 class="h6 fw-bold mb-2">Catatan &amp; Saran Pengembangan Lanjutan</h2>
+    <ol class="mb-0 small">
+      <li>Mengembangkan fitur rekomendasi produk alternatif secara otomatis saat stok utama kosong.</li>
+      <li>Melakukan pengujian langsung dengan melibatkan responden atau pembeli asli (<em>User Acceptance Testing</em>).</li>
+      <li>Memperluas cakupan basis data untuk diimplementasikan pada sistem e-commerce berskala lebih besar.</li>
+    </ol>
+  </aside>
+
+  <!-- 4. ANGGOTA KELOMPOK -->
+  <section id="anggota" class="mb-4">
+    <h2 class="h4 fw-bold mb-3">Anggota Kelompok</h2>
     <div class="table-responsive">
-      <table class="table table-striped">
-        <thead><tr><th>Nama</th><th>NIM</th></tr></thead>
+      <table class="table table-striped table-bordered bg-white">
+        <thead class="table-light">
+          <tr>
+            <th scope="col" style="width: 60px;">No</th>
+            <th scope="col">Nama</th>
+            <th scope="col">NIM</th>
+          </tr>
+        </thead>
         <tbody>
-          <% anggota.forEach(function (a) { %>
-          <tr><td><%= a.nama %></td><td><%= a.nim %></td></tr>
-          <% }); %>
+          <tr><td>1</td><td>Rara Andini Batrisyia</td><td>20240140152</td></tr>
+          <tr><td>2</td><td>Miftahul Jannah</td><td>20240140191</td></tr>
+          <tr><td>3</td><td>Beby Ayu Verananda</td><td>20240140246</td></tr>
+          <tr><td>4</td><td>Yusar Muhammad Fakhri</td><td>20250140127</td></tr>
+          <tr><td>5</td><td>Ahmad Fikri Riadi Rizki</td><td>20250140130</td></tr>
+          <tr><td>6</td><td>Muhammad Zidan Fathun Najja</td><td>20250140142</td></tr>
+          <tr><td>7</td><td>Ally Cahhyo Virmansyah</td><td>20250140147</td></tr>
         </tbody>
       </table>
     </div>
   </section>
+
 </main>
 
 <%- include('partials/footer') %>
