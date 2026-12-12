@@ -7,24 +7,23 @@ const produkController = require('../controllers/produkController');
 const komentarController = require('../controllers/komentarController');
 const { requireAuth, requireAdmin } = require('../middlewares/authMiddleware');
 
-// Contoh pemasangan pada route produk:
+// Semua request body dibersihkan lebih dulu
+router.use(sanitizeBody);
+
+// CRUD produk hanya boleh diakses Admin yang sedang login
 router.post('/produk', requireAuth, requireAdmin, produkController.createProduk);
 router.put('/produk/:id', requireAuth, requireAdmin, produkController.updateProduk);
 router.delete('/produk/:id', requireAuth, requireAdmin, produkController.deleteProduk);
-
-router.use(sanitizeBody);
 
 router.get('/status', statusController.getStatus);
 
 router.get('/produk', produkController.getAllProduk);
 router.get('/produk/search', produkController.searchProduk);
 router.get('/produk/:id', produkController.getProdukById);
-router.post('/produk', produkController.createProduk);
-router.put('/produk/:id', produkController.updateProduk);
-router.delete('/produk/:id', produkController.deleteProduk);
 // Komentar per produk
 router.get('/produk/:id/komentar', komentarController.getKomentarByProduk);
-router.post('/produk/:id/komentar', komentarController.createKomentar);
+// Komentar & rating hanya boleh dikirim oleh akun yang sedang login
+router.post('/produk/:id/komentar', requireAuth, komentarController.createKomentar);
 router.delete('/komentar/:id', komentarController.deleteKomentar);
 
 module.exports = router;

@@ -6,8 +6,9 @@
 
 - **Pencarian & Layanan Informasi via Chatbot AI (`F-01`):** Widget chatbot interaktif di pojok kanan bawah halaman yang menggunakan Google Gemini API untuk menjawab pertanyaan seputar daftar kategori sepatu, harga produk, ketersediaan ukuran/stok, panduan alur transaksi, serta tips perawatan sepatu.
 - **Perbandingan Produk (`F-02`):** Membantu pengguna membandingkan spesifikasi, harga, dan ketersediaan ukuran antarproduk sepatu yang dipilih.
-- **Komentar / Ulasan Produk (`F-03`):** Memungkinkan pengguna menambahkan, melihat, dan menghapus ulasan pengalaman terhadap produk sepatu.
+- **Komentar / Ulasan Produk (`F-03`):** Memungkinkan pengguna menambah, melihat, dan menghapus ulasan pengalaman terhadap produk sepatu. **Wajib login/daftar akun** sebelum boleh berkomentar atau memberi bintang rating — nama pengomentar diambil dari akun yang sedang login.
 - **Manajemen Katalog Produk (CRUD):** Pengelolaan data produk dan kategori sepatu melalui REST API dan tampilan halaman web berbasis EJS.
+- **Login, Register & Role Admin (`F-04`):** Pengunjung wajib punya akun untuk masuk (halaman `/register` bila belum punya). Ada role `user` dan `admin` — hanya **admin** yang bisa menambah, mengedit, dan menghapus produk sepatu lewat section "Manajemen Produk" di halaman utama. Akun admin dibuat otomatis saat server start dari `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`.
 - **Validasi Input & Logging:** Pemeriksaan pesan chatbot (`validateChatInput`) agar mampu menangani input kosong atau tidak valid, serta pencatatan aktivitas request (`logger`).
 - **Automated Testing & Code Coverage:** Pengujian unit dan integrasi otomatis menggunakan Vitest.
 
@@ -123,13 +124,18 @@ Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas
 | ------ | -------------------------- | ----------------------------------------------------------- |
 | GET    | `/`                        | Laman utama (`homepage.ejs`)                                |
 | GET    | `/info-jurnal`             | Halaman informasi jurnal (`info-jurnal.ejs`)                |
+| GET    | `/login`                   | Halaman login (`login.ejs`)                                 |
+| GET    | `/register`                | Halaman daftar akun (`register.ejs`)                        |
+| POST   | `/api/auth/register`       | Membuat akun baru (role `user`)                             |
+| POST   | `/api/auth/login`          | Login, mengirim cookie `token` (JWT, httpOnly)              |
+| POST   | `/api/auth/logout`         | Logout dan menghapus cookie `token`                         |
 | GET    | `/api/status`              | Mengecek status server / API                                |
 | GET    | `/api/produk`              | Menampilkan seluruh data produk dari database               |
 | GET    | `/api/produk/:id`          | Mengambil detail satu data produk berdasarkan ID            |
-| POST   | `/api/produk`              | Menambahkan data produk baru ke dalam database              |
-| PUT    | `/api/produk/:id`          | Memperbarui data produk berdasarkan ID                      |
-| DELETE | `/api/produk/:id`          | Menghapus data produk berdasarkan ID                        |
+| POST   | `/api/produk`              | Menambah produk — **wajib login sebagai admin**             |
+| PUT    | `/api/produk/:id`          | Memperbarui produk — **wajib login sebagai admin**          |
+| DELETE | `/api/produk/:id`          | Menghapus produk — **wajib login sebagai admin**            |
 | GET    | `/api/produk/:id/komentar` | Menampilkan daftar komentar berdasarkan ID produk           |
-| POST   | `/api/produk/:id/komentar` | Menambahkan komentar baru pada produk tertentu              |
+| POST   | `/api/produk/:id/komentar` | Menambah komentar/rating — **wajib login** (nama dari akun)  |
 | DELETE | `/api/komentar/:id`        | Menghapus komentar berdasarkan ID komentar                  |
 | POST   | `/api/chat`                | Mengirim pesan ke chatbot AI Gemini dan menerima balasan    |

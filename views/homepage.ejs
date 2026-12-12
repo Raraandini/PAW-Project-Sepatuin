@@ -202,19 +202,27 @@
         </div>
 
         <div class="modal-body">
-          <form id="formKomentar" class="mb-3">
-            <div class="mb-2">
-              <select name="rating" class="form-select form-select-sm mb-2" required>
-                <option value="5">★★★★★ (5)</option>
-                <option value="4">★★★★☆ (4)</option>
-                <option value="3">★★★☆☆ (3)</option>
-                <option value="2">★★☆☆☆ (2)</option>
-                <option value="1">★☆☆☆☆ (1)</option>
-              </select>
-              <textarea name="isi" class="form-control form-control-sm" rows="2" placeholder="Tulis komentar..." maxlength="500" required></textarea>
+          <% if (user) { %>
+            <form id="formKomentar" class="mb-3">
+              <div class="mb-2">
+                <select name="rating" class="form-select form-select-sm mb-2" required>
+                  <option value="5">★★★★★ (5)</option>
+                  <option value="4">★★★★☆ (4)</option>
+                  <option value="3">★★★☆☆ (3)</option>
+                  <option value="2">★★☆☆☆ (2)</option>
+                  <option value="1">★☆☆☆☆ (1)</option>
+                </select>
+                <textarea name="isi" class="form-control form-control-sm" rows="2" placeholder="Tulis komentar..." maxlength="500" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" id="btnKirimKomentar">Kirim</button>
+            </form>
+          <% } else { %>
+            <div class="alert alert-warning small mb-3" role="alert">
+              Kamu belum login. Silakan <a href="/login" class="fw-semibold text-decoration-none">login</a>
+              atau <a href="/register" class="fw-semibold text-decoration-none">daftar akun baru</a> dulu
+              sebelum memberi komentar atau bintang rating.
             </div>
-            <button type="submit" class="btn btn-primary btn-sm" id="btnKirimKomentar">Kirim</button>
-          </form>
+          <% } %>
 
           <div id="daftarKomentar" class="d-flex flex-column gap-2"></div>
         </div>
@@ -702,7 +710,7 @@
     function bukaKomentar(btn) {
       komentarProdukId = btn.dataset.id;
       judulKomentar.textContent = 'Komentar: ' + btn.dataset.nama;
-      formKomentar.reset();
+      if (formKomentar) formKomentar.reset();
       bootstrap.Modal.getOrCreateInstance(modalKomentarEl).show();
       muatKomentar();
     }
@@ -747,7 +755,8 @@
       }
     }
 
-    formKomentar.addEventListener('submit', kirimKomentar);
+    // Form komentar hanya ada jika pengunjung sudah login
+    if (formKomentar) formKomentar.addEventListener('submit', kirimKomentar);
 
     document.addEventListener('click', function (e) {
       const btnKomentar = e.target.closest('.btn-komentar');

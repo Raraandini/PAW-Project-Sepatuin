@@ -12,6 +12,7 @@ const webRoutes = require('./routes/webRoutes');
 const authRoutes = require('./routes/authRoutes');
 const { initDatabase } = require('./models/db_model');
 const User = require('./models/userModel');
+const { ensureAdmin } = require('./models/seedAdmin');
 
 const app = express();
 app.disable('x-powered-by');
@@ -67,6 +68,7 @@ async function startServer() {
   try {
     await initDatabase();
     await User.sync();
+    await ensureAdmin();
     app.listen(config.port, () => {
       console.log(`Server berjalan di http://localhost:${config.port}`);
     });

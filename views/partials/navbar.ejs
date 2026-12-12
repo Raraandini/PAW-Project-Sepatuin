@@ -10,28 +10,26 @@
         <li class="nav-item"><a class="nav-link" href="/#koleksi">Koleksi</a></li>
         <li class="nav-item"><a class="nav-link" href="/info-jurnal">Info Jurnal</a></li>
         <li class="nav-item"><a class="nav-link" href="/api/produk">API Produk</a></li>
+
+        <% if (user) { %>
+          <li class="nav-item d-flex align-items-center gap-2 ms-lg-3">
+            <span class="small fw-semibold">Halo, <%= user.nama %></span>
+            <% if (user.role === 'admin') { %>
+              <span class="badge text-bg-danger">Admin</span>
+            <% } else { %>
+              <span class="badge text-bg-secondary">User</span>
+            <% } %>
+            <button type="button" id="btnLogout" class="btn btn-sm btn-outline-danger ms-1">
+              Logout
+            </button>
+          </li>
+        <% } else { %>
+          <li class="nav-item d-flex align-items-center gap-2 ms-lg-3">
+            <a class="btn btn-sm btn-outline-primary" href="/login">Login</a>
+            <a class="btn btn-sm btn-primary" href="/register">Daftar</a>
+          </li>
+        <% } %>
       </ul>
     </div>
   </div>
 </nav>
-
-<% if (user) { %>
-  <li class="nav-item d-flex align-items-center gap-2 ms-lg-3">
-    <span class="small fw-semibold">
-      Halo, <%= user.nama %>
-    </span>
-    <% if (user.role === 'admin') { %>
-      <span class="badge text-bg-danger">Admin</span>
-    <% } else { %>
-      <span class="badge text-bg-secondary">User</span>
-    <% } %>
-    <button type="button" id="btnLogout" class="btn btn-sm btn-outline-danger ms-1">
-      Logout
-    </button>
-  </li>
-<% } else { %>
-  <li class="nav-item d-flex align-items-center gap-2 ms-lg-3">
-    <a class="btn btn-sm btn-outline-primary" href="/login">Login</a>
-    <a class="btn btn-sm btn-primary" href="/register">Daftar</a>
-  </li>
-<% } %>

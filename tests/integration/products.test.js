@@ -6,9 +6,23 @@ import { sampleProducts, newProductPayload } from '../fixtures/products';
 
 const require = createRequire(import.meta.url);
 const fs = require('fs');
+const jwt = require('jsonwebtoken');
 const app = require('../../app');
 const Produk = require('../../models/produkModel');
 const dbModel = require('../../models/db_model');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'sepatuin_super_secret_key_2026';
+
+// Token login untuk simulasi request dari browser admin / user biasa
+function buatToken(role) {
+  return jwt.sign(
+    { id: 1, nama: 'Tester', email: 'tester@sepatuin.id', role },
+    JWT_SECRET,
+    { expiresIn: '1h' }
+  );
+}
+const sebagaiAdmin = () => `Bearer ${buatToken('admin')}`;
+const sebagaiUser = () => `Bearer ${buatToken('user')}`;
 
 describe('Integration Test: CRUD /api/produk', () => {
   beforeEach(() => {
@@ -104,7 +118,10 @@ describe('Integration Test: CRUD /api/produk', () => {
         gambar: '',
       });
 
-      const res = await request(app).post('/api/produk').send(newProductPayload);
+      const res = await request(app)
+        .post('/api/produk')
+        .set('Authorization', sebagaiAdmin())
+        .send(newProductPayload);
 
       expect(res.status).toBe(201);
       expect(res.body.status).toBe('ok');
@@ -118,7 +135,10 @@ describe('Integration Test: CRUD /api/produk', () => {
     });
 
     it('mengembalikan 400 jika field wajib tidak lengkap', async () => {
-      const res = await request(app).post('/api/produk').send({ nama: 'Sepatu Tanpa Kategori' });
+      const res = await request(app)
+        .post('/api/produk')
+        .set('Authorization', sebagaiAdmin())
+        .send({ nama: 'Sepatu Tanpa Kategori' });
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({
@@ -133,7 +153,10 @@ describe('Integration Test: CRUD /api/produk', () => {
       const updated = { ...sampleProducts[0], harga: 575000 };
       vi.spyOn(Produk, 'update').mockResolvedValue(updated);
 
-      const res = await request(app).put('/api/produk/1').send({ harga: 575000 });
+      const res = await request(app)
+        .put('/api/produk/1')
+        .set('Authorization', sebagaiAdmin())
+        .send({ harga: 575000 });
 
       expect(res.status).toBe(200);
       expect(res.body).toEqual({
@@ -144,7 +167,10 @@ describe('Integration Test: CRUD /api/produk', () => {
     });
 
     it('mengembalikan 400 jika ID bukan angka', async () => {
-      const res = await request(app).put('/api/produk/bukan-angka').send({ harga: 500000 });
+      const res = await request(app)
+        .put('/api/produk/bukan-angka')
+        .set('Authorization', sebagaiAdmin())
+        .send({ harga: 500000 });
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ status: 'error', message: 'ID harus berupa angka' });
@@ -153,7 +179,10 @@ describe('Integration Test: CRUD /api/produk', () => {
     it('mengembalikan 404 jika produk yang akan diperbarui tidak ditemukan', async () => {
       vi.spyOn(Produk, 'update').mockResolvedValue(null);
 
-      const res = await request(app).put('/api/produk/999').send({ harga: 500000 });
+      const res = await request(app)
+        .put('/api/produk/999')
+        .set('Authorization', sebagaiAdmin())
+        .send({ harga: 500000 });
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ status: 'error', message: 'Produk tidak ditemukan' });
@@ -164,14 +193,18 @@ describe('Integration Test: CRUD /api/produk', () => {
     it('menghapus produk dan mengembalikan 200', async () => {
       vi.spyOn(Produk, 'remove').mockResolvedValue(true);
 
-      const res = await request(app).delete('/api/produk/1');
+      const res = await request(app)
+        .delete('/api/produk/1')
+        .set('Authorization', sebagaiAdmin());
 
       expect(res.status).toBe(200);
       expect(res.body).toEqual({ status: 'ok', message: 'Berhasil dihapus' });
     });
 
     it('mengembalikan 400 jika ID bukan angka', async () => {
-      const res = await request(app).delete('/api/produk/abc');
+      const res = await request(app)
+        .delete('/api/produk/abc')
+        .set('Authorization', sebagaiAdmin());
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ status: 'error', message: 'ID harus berupa angka' });
@@ -180,10 +213,49 @@ describe('Integration Test: CRUD /api/produk', () => {
     it('mengembalikan 404 jika produk tidak ditemukan', async () => {
       vi.spyOn(Produk, 'remove').mockResolvedValue(false);
 
-      const res = await request(app).delete('/api/produk/999');
+      const res = await request(app)
+        .delete('/api/produk/999')
+        .set('Authorization', sebagaiAdmin());
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ status: 'error', message: 'Produk tidak ditemukan' });
+    });
+  });
+
+  describe('Otorisasi CRUD produk (khusus admin)', () => {
+    it('menolak dengan 401 jika belum login', async () => {
+      const res = await request(app).post('/api/produk').send(newProductPayload);
+
+      expect(res.status).toBe(401);
+      expect(res.body.message).toBe('Silakan login terlebih dahulu');
+    });
+
+    it('menolak dengan 403 jika login sebagai user biasa', async () => {
+      const res = await request(app)
+        .put('/api/produk/1')
+        .set('Authorization', sebagaiUser())
+        .send({ harga: 100000 });
+
+      expect(res.status).toBe(403);
+      expect(res.body.message).toBe('Akses ditolak. Khusus Admin.');
+    });
+
+    it('menolak hapus produk jika login sebagai user biasa', async () => {
+      const res = await request(app)
+        .delete('/api/produk/1')
+        .set('Authorization', sebagaiUser());
+
+      expect(res.status).toBe(403);
+      expect(res.body.message).toBe('Akses ditolak. Khusus Admin.');
+    });
+
+    it('membaca produk tetap terbuka untuk pengunjung yang belum login', async () => {
+      vi.spyOn(Produk, 'getAll').mockResolvedValue(sampleProducts);
+
+      const res = await request(app).get('/api/produk');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
     });
   });
 });

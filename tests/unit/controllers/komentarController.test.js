@@ -126,24 +126,49 @@ describe('Unit Test: komentarController', () => {
       });
     });
 
-    it('mengembalikan 201 dan komentar baru jika berhasil dibuat', async () => {
-      const created = { id: 11, produk_id: 1, ...newCommentPayload };
+    it('mengembalikan 201 dan memakai nama akun yang sedang login', async () => {
+      const created = { id: 11, produk_id: 1, nama: 'Sari', rating: 5, isi: newCommentPayload.isi };
       vi.spyOn(Komentar, 'produkAda').mockResolvedValue(true);
       vi.spyOn(Komentar, 'create').mockResolvedValue(created);
       const res = createMockRes();
 
       await komentarController.createKomentar(
-        { params: { id: '1' }, body: newCommentPayload },
+        {
+          params: { id: '1' },
+          body: { ...newCommentPayload, nama: 'Nama Palsu' },
+          user: { id: 2, nama: 'Sari', email: 'sari@sepatuin.id', role: 'user' },
+        },
         res
       );
 
-      expect(Komentar.create).toHaveBeenCalledWith(1, newCommentPayload);
+      // Nama diambil dari akun login, nama dari body diabaikan
+      expect(Komentar.create).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ nama: 'Sari', rating: newCommentPayload.rating, isi: newCommentPayload.isi })
+      );
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({
         status: 'ok',
         message: 'Komentar berhasil ditambahkan',
         data: created,
       });
+    });
+
+    it('memakai nama Anonim jika request tidak membawa data user', async () => {
+      vi.spyOn(Komentar, 'produkAda').mockResolvedValue(true);
+      const createSpy = vi.spyOn(Komentar, 'create').mockResolvedValue({ id: 13 });
+      const res = createMockRes();
+
+      await komentarController.createKomentar(
+        { params: { id: '1' }, body: { isi: 'Lumayan' }, user: null },
+        res
+      );
+
+      expect(createSpy).toHaveBeenCalledWith(
+        1,
+        expect.objectContaining({ nama: 'Anonim', isi: 'Lumayan' })
+      );
+      expect(res.status).toHaveBeenCalledWith(201);
     });
 
     it('mengembalikan 500 jika gagal menyimpan komentar', async () => {

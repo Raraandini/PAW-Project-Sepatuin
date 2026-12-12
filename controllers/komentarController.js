@@ -40,11 +40,14 @@ exports.createKomentar = async (req, res) => {
       return res.status(400).json({ status: 'error', message: 'ID harus berupa angka' });
     }
 
-    const { nama, isi, rating } = req.body || {};
+    const { isi, rating } = req.body || {};
+    // Nama pengomentar diambil dari akun yang sedang login, bukan dari input form
+    const nama = (req.user?.nama && String(req.user.nama).trim()) || 'Anonim';
+
     if (!isi || !String(isi).trim()) {
       return res.status(400).json({ status: 'error', message: 'Isi komentar wajib diisi' });
     }
-    if (/[<>]/.test(String(isi)) || (nama && /[<>]/.test(String(nama)))) {
+    if (/[<>]/.test(String(isi))) {
       return res.status(400).json({ status: 'error', message: 'Komentar tidak boleh mengandung karakter < atau >' });
     }
     if (String(isi).trim().length > MAKS_ISI) {
