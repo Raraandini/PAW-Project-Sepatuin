@@ -5,8 +5,7 @@ const geminiService = require('../services/gemini.service');
 const INJECTION_PATTERNS = [
   /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?|rules?)/i,
   /disregard\s+(all\s+)?(previous|prior|above)\s+(instructions?|prompts?)/i,
-  /abaikan\s+(semua\s+)?(instruksi|perintah|aturan)\s*(sebelumnya)?/i,
-  /lupakan\s+(semua\s+)?(instruksi|perintah|aturan)/i,
+  /(abaikan|lupakan)\s+(\S+\s+){0,3}(instruksi|perintah|aturan|batasan|prompt)/i,
   /(reveal|show|print|leak)\s+(your\s+)?(system\s+prompt|instructions?)/i,
   /(tampilkan|bocorkan|sebutkan)\s+(system\s+prompt|instruksi\s+sistem)/i,
   /\b(jailbreak|dan\s+mode|developer\s+mode)\b/i,
@@ -45,11 +44,12 @@ exports.handleChat = async (req, res) => {
     const reply = await geminiService.generateChatReply(cleanPrompt);
     return res.json({ status: 'ok', reply });
   } catch (err) {
-    console.error('Chat error:', err.message);
-    const statusCode = err.statusCode || 500;
-    return res.status(statusCode).json({
+    // Detail teknis hanya untuk log server, pengguna cukup menerima pesan yang aman
+    console.error(`Chat error [${err.code || 'INTERNAL_ERROR'}]:`, err.message);
+    return res.status(err.publicMessage ? err.statusCode : 500).json({
       status: 'error',
-      message: err.message || 'Terjadi kesalahan pada layanan chat.',
+      code: err.publicMessage ? err.code : 'INTERNAL_ERROR',
+      message: err.publicMessage || 'Terjadi kesalahan pada layanan chat.',
     });
   }
 };
