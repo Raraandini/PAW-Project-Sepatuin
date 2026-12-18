@@ -47,7 +47,7 @@ describe('Unit Test: gemini.service', () => {
       vi.spyOn(geminiConfig, 'model', 'get').mockReturnValue('gemini-2.5-flash');
 
       await expect(geminiService.generateChatReply('Halo')).rejects.toMatchObject({
-        message: 'apiKey belum diisi di config/gemini.js',
+        message: 'GEMINI_API_KEY belum diisi di file .env',
         statusCode: 503,
       });
     });
@@ -57,7 +57,7 @@ describe('Unit Test: gemini.service', () => {
       vi.spyOn(geminiConfig, 'model', 'get').mockReturnValue('');
 
       await expect(geminiService.generateChatReply('Halo')).rejects.toMatchObject({
-        message: 'model belum diisi di config/gemini.js',
+        message: 'GEMINI_MODEL belum diisi di file .env',
         statusCode: 503,
       });
     });
@@ -88,7 +88,8 @@ describe('Unit Test: gemini.service', () => {
       expect(reply).toBe('Urban Runner X1 tersedia seharga Rp 550.000.');
       expect(fetchMock).toHaveBeenCalledTimes(1);
       const [url, options] = fetchMock.mock.calls[0];
-      expect(url).toContain('gemini-2.5-flash:generateContent?key=fake-key');
+      expect(url).not.toContain('fake-key');
+      expect(options.headers['x-goog-api-key']).toBe('fake-key');
       expect(options.method).toBe('POST');
       const sentBody = JSON.parse(options.body);
       expect(sentBody.contents[0].parts[0].text).toBe(
@@ -97,7 +98,7 @@ describe('Unit Test: gemini.service', () => {
       expect(sentBody.systemInstruction.parts[0].text).toContain('Urban Runner X1');
     });
 
-    it('mengembalikan balasan fallback jika candidates kosong', async () => {
+    it('melempar error 502 jika candidates kosong', async () => {
       vi.spyOn(geminiConfig, 'apiKey', 'get').mockReturnValue('fake-key');
       vi.spyOn(geminiConfig, 'model', 'get').mockReturnValue('gemini-2.5-flash');
       vi.spyOn(Produk, 'getAll').mockResolvedValue([]);
@@ -110,11 +111,13 @@ describe('Unit Test: gemini.service', () => {
         })
       );
 
-      const reply = await geminiService.generateChatReply('Ada sepatu?');
-      expect(reply).toBe('Maaf, saya belum bisa memproses pertanyaan tersebut.');
+      await expect(geminiService.generateChatReply('Ada sepatu?')).rejects.toMatchObject({
+        code: 'AI_EMPTY_RESPONSE',
+        statusCode: 502,
+      });
     });
 
-    it('melempar error 502 jika Gemini API mengembalikan status gagal', async () => {
+    it('melempar error 429 jika kuota Gemini API habis', async () => {
       vi.spyOn(geminiConfig, 'apiKey', 'get').mockReturnValue('fake-key');
       vi.spyOn(geminiConfig, 'model', 'get').mockReturnValue('gemini-2.5-flash');
       vi.spyOn(Produk, 'getAll').mockResolvedValue([]);
@@ -129,8 +132,8 @@ describe('Unit Test: gemini.service', () => {
       );
 
       await expect(geminiService.generateChatReply('Halo')).rejects.toMatchObject({
-        message: 'Quota exceeded',
-        statusCode: 502,
+        code: 'AI_QUOTA_EXCEEDED',
+        statusCode: 429,
       });
     });
 
@@ -149,7 +152,7 @@ describe('Unit Test: gemini.service', () => {
       );
 
       await expect(geminiService.generateChatReply('Halo')).rejects.toMatchObject({
-        message: 'Gagal menghubungi Gemini API',
+        code: 'AI_UNAVAILABLE',
         statusCode: 502,
       });
     });

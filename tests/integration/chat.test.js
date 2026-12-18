@@ -118,7 +118,8 @@ describe('Integration Test: Fitur Chat AI (/api/chat)', () => {
     expect(res.status).toBe(503);
     expect(res.body).toEqual({
       status: 'error',
-      message: 'apiKey belum diisi di config/gemini.js',
+      code: 'AI_NOT_CONFIGURED',
+      message: expect.stringContaining('konfigurasi layanan belum lengkap'),
     });
   });
 
@@ -143,7 +144,32 @@ describe('Integration Test: Fitur Chat AI (/api/chat)', () => {
     expect(res.status).toBe(502);
     expect(res.body).toEqual({
       status: 'error',
-      message: 'Gemini service unavailable',
+      code: 'AI_UNAVAILABLE',
+      message: expect.stringContaining('sedang mengalami gangguan'),
     });
+  });
+  
+  it('POST /api/chat mengembalikan 429 dengan pesan informatif jika kuota Gemini habis', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(geminiConfig, 'apiKey', 'get').mockReturnValue('test-api-key');
+    vi.spyOn(geminiConfig, 'model', 'get').mockReturnValue('gemini-2.5-flash');
+    vi.spyOn(Produk, 'getAll').mockResolvedValue(sampleProducts);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        json: async () => ({ error: { message: 'Quota exceeded for project 12345' } }),
+      })
+    );
+
+    const res = await request(app).post('/api/chat').send({ message: 'Ada sepatu lari?' });
+
+    expect(res.status).toBe(429);
+    expect(res.body.code).toBe('AI_QUOTA_EXCEEDED');
+    expect(res.body.message).toContain('batas penggunaan');
+    expect(res.body).not.toHaveProperty('reply');
+    expect(res.text).not.toContain('12345');
+    expect(res.text).not.toContain('test-api-key');
   });
 });
