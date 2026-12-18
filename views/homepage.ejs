@@ -418,6 +418,11 @@
     border-radius: 12px 12px 4px 12px;
     max-width: 85%;
   }
+  .chatbox-bubble-error {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #664d03;
+  }
   .chatbox-status-dot {
     width: 8px;
     height: 8px;
@@ -800,6 +805,13 @@
       return bubble;
     }
 
+        // Pesan gagal dibuat berbeda agar tidak terlihat seperti jawaban AI
+        function tampilkanError(bubble, text) {
+      bubble.classList.add('chatbox-bubble-error');
+      bubble.setAttribute('role', 'alert');
+      bubble.textContent = text;
+    }
+
     chatboxToggle.addEventListener('click', function () {
       setChatboxOpen(!chatboxPanel.classList.contains('is-open'));
     });
@@ -829,12 +841,12 @@
         const data = await res.json();
 
         if (!res.ok) {
-          loadingBubble.textContent = data.message || 'Gagal menghubungi asisten.';
+          tampilkanError(loadingBubble, data.message || 'Gagal menghubungi asisten.');
         } else {
           loadingBubble.textContent = data.reply;
         }
       } catch (err) {
-        loadingBubble.textContent = 'Terjadi gangguan koneksi ke server.';
+        tampilkanError(loadingBubble, 'Terjadi gangguan koneksi ke server.');
       } finally {
         chatboxInput.disabled = false;
         chatboxSend.disabled = false;
