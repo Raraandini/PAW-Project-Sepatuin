@@ -139,3 +139,15 @@ Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas
 | POST   | `/api/produk/:id/komentar` | Menambah komentar/rating — **wajib login** (nama dari akun)  |
 | DELETE | `/api/komentar/:id`        | Menghapus komentar berdasarkan ID komentar                  |
 | POST   | `/api/chat`                | Mengirim pesan ke chatbot AI Gemini dan menerima balasan    |
+
+UML
+1. Class Diagram <img width="3576" height="1301" alt="01_Class_Diagram" src="https://github.com/user-attachments/assets/8ac7dfcd-3949-43d2-abc9-766e4849672a" />
+2. Componen Diagram <img width="5669" height="1071" alt="02_Component_Diagram" src="https://github.com/user-attachments/assets/c65ef859-153f-47d7-9572-316a92591a61" />
+3. Package diagram <img width="2601" height="2148" alt="03_Package_Diagram" src="https://github.com/user-attachments/assets/c86518da-8bf2-4833-80e3-29b020ecfccd" />
+4. Deployment diagram <img width="2751" height="1316" alt="04_Deployment_Diagram" src="https://github.com/user-attachments/assets/c2c892b1-c2c4-4882-8650-95cfdddee1a2" />
+5. Use Case Diagram <img width="2005" height="2181" alt="05_Use_Case_Diagram" src="https://github.com/user-attachments/assets/af2ce6e2-3e58-4a96-ac9e-f0d10b9c6057" />
+6. Activity Diagram <img width="1471" height="3322" alt="06_Activity_Diagram" src="https://github.com/user-attachments/assets/806452e1-660c-4547-bc0a-db0412db1aec" />
+7. Sequence Diagram Aplikasi <img width="4026" height="418" alt="07_Sequence_Diagram_Aplikasi" src="https://github.com/user-attachments/assets/c60040fe-f649-4725-8788-61834a847fe3" />
+8. Sequence Diagram Penguji <img width="4294" height="539" alt="08_Sequence_Diagram_Pengujian" src="https://github.com/user-attachments/assets/820a9fce-5116-409f-9dae-8b96f356c287" />
+9. State Diagram <img width="1521" height="1884" alt="09_State_Diagram" src="https://github.com/user-attachments/assets/37fa5172-4a08-4509-9887-e8e984105256" />
+
