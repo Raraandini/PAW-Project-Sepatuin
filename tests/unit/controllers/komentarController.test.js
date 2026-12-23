@@ -188,10 +188,13 @@ describe('Unit Test: komentarController', () => {
   });
 
   describe('deleteKomentar', () => {
+    const pemilik = { id: 2, nama: 'Sari', role: 'user' };
+    const komentarSari = { id: 10, produk_id: 1, user_id: 2, nama: 'Sari', rating: 5, isi: 'Nyaman' };
+
     it('mengembalikan 400 jika ID komentar bukan angka', async () => {
       const res = createMockRes();
 
-      await komentarController.deleteKomentar({ params: { id: 'abc' } }, res);
+      await komentarController.deleteKomentar({ params: { id: 'abc' }, user: pemilik }, res);
 
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({
@@ -201,10 +204,10 @@ describe('Unit Test: komentarController', () => {
     });
 
     it('mengembalikan 404 jika komentar tidak ditemukan', async () => {
-      vi.spyOn(Komentar, 'remove').mockResolvedValue(false);
+      vi.spyOn(Komentar, 'getById').mockResolvedValue(null);
       const res = createMockRes();
 
-      await komentarController.deleteKomentar({ params: { id: '999' } }, res);
+      await komentarController.deleteKomentar({ params: { id: '999' }, user: pemilik }, res);
 
       expect(res.status).toHaveBeenCalledWith(404);
       expect(res.json).toHaveBeenCalledWith({
@@ -213,11 +216,12 @@ describe('Unit Test: komentarController', () => {
       });
     });
 
-    it('mengembalikan 200 jika komentar berhasil dihapus', async () => {
+    it('mengembalikan 200 jika pemilik menghapus komentarnya', async () => {
+      vi.spyOn(Komentar, 'getById').mockResolvedValue(komentarSari);
       vi.spyOn(Komentar, 'remove').mockResolvedValue(true);
       const res = createMockRes();
 
-      await komentarController.deleteKomentar({ params: { id: '10' } }, res);
+      await komentarController.deleteKomentar({ params: { id: '10' }, user: pemilik }, res);
 
       expect(Komentar.remove).toHaveBeenCalledWith(10);
       expect(res.json).toHaveBeenCalledWith({
@@ -226,12 +230,28 @@ describe('Unit Test: komentarController', () => {
       });
     });
 
+    it('mengembalikan 403 jika bukan admin dan bukan pemilik', async () => {
+      vi.spyOn(Komentar, 'getById').mockResolvedValue(komentarSari);
+      const removeSpy = vi.spyOn(Komentar, 'remove').mockResolvedValue(true);
+      removeSpy.mockClear();
+      const res = createMockRes();
+
+      await komentarController.deleteKomentar(
+        { params: { id: '10' }, user: { id: 3, nama: 'Budi', role: 'user' } },
+        res
+      );
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(removeSpy).not.toHaveBeenCalled();
+    });
+
     it('mengembalikan 500 jika penghapusan gagal', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(Komentar, 'getById').mockResolvedValue(komentarSari);
       vi.spyOn(Komentar, 'remove').mockRejectedValue(new Error('Delete fail'));
       const res = createMockRes();
 
-      await komentarController.deleteKomentar({ params: { id: '10' } }, res);
+      await komentarController.deleteKomentar({ params: { id: '10' }, user: pemilik }, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({ status: 'error', message: 'Server error' });

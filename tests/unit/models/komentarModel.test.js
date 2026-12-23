@@ -38,6 +38,7 @@ describe('Unit Test: komentarModel', () => {
       {
         id: 2,
         produk_id: 1,
+        user_id: null,
         nama: 'Budi',
         rating: 5,
         isi: 'Mantap',
@@ -64,6 +65,7 @@ describe('Unit Test: komentarModel', () => {
 
     expect(createSpy).toHaveBeenCalledWith({
       produk_id: 1,
+      user_id: null,
       nama: 'Anonim',
       rating: 5,
       isi: 'Bagus banget',
@@ -86,6 +88,7 @@ describe('Unit Test: komentarModel', () => {
 
     expect(createSpy).toHaveBeenCalledWith({
       produk_id: 1,
+      user_id: null,
       nama: 'A'.repeat(50),
       rating: 4,
       isi: 'Oke',

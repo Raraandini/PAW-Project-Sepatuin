@@ -149,26 +149,84 @@ describe('Integration Test: Komentar Produk (/api/produk/:id/komentar & /api/kom
   });
 
   describe('DELETE /api/komentar/:id', () => {
-    it('menghapus komentar dan mengembalikan 200', async () => {
-      vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(1);
+    const tokenAdmin = `Bearer ${jwt.sign(
+      { id: 1, nama: 'Admin', email: 'admin@sepatuin.id', role: 'admin' },
+      JWT_SECRET,
+      { expiresIn: '1h' }
+    )}`;
+    const tokenLain = `Bearer ${jwt.sign(
+      { id: 3, nama: 'Budi', email: 'budi@sepatuin.id', role: 'user' },
+      JWT_SECRET,
+      { expiresIn: '1h' }
+    )}`;
+    // Komentar milik Sari (user id 2) dan komentar lama tanpa pemilik
+    const komentarSari = { id: 10, produk_id: 1, user_id: 2, nama: 'Sari', rating: 5, isi: 'Nyaman' };
+    const komentarLama = { id: 11, produk_id: 1, user_id: null, nama: 'Lama', rating: 4, isi: 'Oke' };
+
+    it('mengembalikan 401 jika belum login', async () => {
+      const destroySpy = vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(1);
 
       const res = await request(app).delete('/api/komentar/10');
 
+      expect(res.status).toBe(401);
+      expect(destroySpy).not.toHaveBeenCalled();
+    });
+
+    it('pemilik dapat menghapus komentarnya sendiri', async () => {
+      vi.spyOn(dbModel.Komentar, 'findByPk').mockResolvedValue(komentarSari);
+      const destroySpy = vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(1);
+
+      const res = await request(app).delete('/api/komentar/10').set('Authorization', tokenLogin);
+
       expect(res.status).toBe(200);
       expect(res.body).toEqual({ status: 'ok', message: 'Komentar berhasil dihapus' });
+      expect(destroySpy).toHaveBeenCalledWith({ where: { id: 10 } });
+    });
+
+    it('menolak dengan 403 jika pengguna lain mencoba menghapus', async () => {
+      vi.spyOn(dbModel.Komentar, 'findByPk').mockResolvedValue(komentarSari);
+      const destroySpy = vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(1);
+
+      const res = await request(app).delete('/api/komentar/10').set('Authorization', tokenLain);
+
+      expect(res.status).toBe(403);
+      expect(res.body).toEqual({
+        status: 'error',
+        message: 'Kamu hanya boleh menghapus komentar milikmu sendiri',
+      });
+      expect(destroySpy).not.toHaveBeenCalled();
+    });
+
+    it('admin dapat menghapus komentar siapa saja, termasuk komentar lama', async () => {
+      vi.spyOn(dbModel.Komentar, 'findByPk').mockResolvedValue(komentarLama);
+      vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(1);
+
+      const res = await request(app).delete('/api/komentar/11').set('Authorization', tokenAdmin);
+
+      expect(res.status).toBe(200);
+    });
+
+    it('komentar lama tanpa pemilik tidak bisa dihapus pengguna biasa', async () => {
+      vi.spyOn(dbModel.Komentar, 'findByPk').mockResolvedValue(komentarLama);
+      const destroySpy = vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(1);
+
+      const res = await request(app).delete('/api/komentar/11').set('Authorization', tokenLogin);
+
+      expect(res.status).toBe(403);
+      expect(destroySpy).not.toHaveBeenCalled();
     });
 
     it('mengembalikan 400 jika ID komentar bukan angka', async () => {
-      const res = await request(app).delete('/api/komentar/abc');
+      const res = await request(app).delete('/api/komentar/abc').set('Authorization', tokenLogin);
 
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ status: 'error', message: 'ID harus berupa angka' });
     });
 
     it('mengembalikan 404 jika komentar tidak ditemukan', async () => {
-      vi.spyOn(dbModel.Komentar, 'destroy').mockResolvedValue(0);
+      vi.spyOn(dbModel.Komentar, 'findByPk').mockResolvedValue(null);
 
-      const res = await request(app).delete('/api/komentar/999');
+      const res = await request(app).delete('/api/komentar/999').set('Authorization', tokenAdmin);
 
       expect(res.status).toBe(404);
       expect(res.body).toEqual({ status: 'error', message: 'Komentar tidak ditemukan' });
