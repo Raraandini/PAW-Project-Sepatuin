@@ -5,6 +5,7 @@ const sanitizeBody = require('../middlewares/sanitizeBody');
 const statusController = require('../controllers/statusController');
 const produkController = require('../controllers/produkController');
 const komentarController = require('../controllers/komentarController');
+const pesananController = require('../controllers/pesananController');
 const { requireAuth, requireAdmin } = require('../middlewares/authMiddleware');
 
 // Semua request body dibersihkan lebih dulu
@@ -25,5 +26,7 @@ router.get('/produk/:id/komentar', komentarController.getKomentarByProduk);
 // Komentar & rating hanya boleh dikirim oleh akun yang sedang login
 router.post('/produk/:id/komentar', requireAuth, komentarController.createKomentar);
 router.delete('/komentar/:id', komentarController.deleteKomentar);
+// Pesanan hanya boleh dibuat oleh akun yang sedang login
+router.post('/pesanan', requireAuth, pesananController.createPesanan);
 
 module.exports = router;

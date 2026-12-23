@@ -231,6 +231,50 @@
     </div>
   </div>
 
+  
+  <!-- [PESANAN] MODAL BELI PRODUK -->
+  <div class="modal fade" id="modalBeli" tabindex="-1" aria-labelledby="judulBeli" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="judulBeli">Beli Produk</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <% if (user) { %>
+          <form id="formBeli">
+            <div class="modal-body">
+              <p class="small text-muted mb-3" id="beliInfo"></p>
+              <div class="mb-3">
+                <label class="form-label" for="beliUkuran">Ukuran</label>
+                <select id="beliUkuran" name="ukuran" class="form-select" required></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="beliJumlah">Jumlah</label>
+                <input type="number" id="beliJumlah" name="jumlah" class="form-control" min="1" value="1" required>
+              </div>
+              <p class="mb-0">Total: <strong id="beliTotal"></strong></p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary" id="btnPesan">Pesan sekarang</button>
+            </div>
+          </form>
+        <% } else { %>
+          <div class="modal-body">
+            <div class="alert alert-warning small mb-0" role="alert">
+              Kamu belum login. Silakan <a href="/login" class="fw-semibold text-decoration-none">login</a>
+              atau <a href="/register" class="fw-semibold text-decoration-none">daftar akun baru</a> dulu
+              sebelum membeli.
+            </div>
+          </div>
+        <% } %>
+
+      </div>
+    </div>
+  </div>
+
   <!-- KOLEKSI -->
   <section id="koleksi" class="container pb-5">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -306,7 +350,18 @@
                 </div>
 
                 <div class="card-footer bg-white border-0 pb-3 d-grid gap-2">
-                  <button type="button" class="btn btn-outline-primary w-100">Tambah ke keranjang</button>
+                                    <!-- [PESANAN] tombol beli produk -->
+                                    <button
+                                    type="button"
+                                    class="btn btn-primary w-100 btn-beli"
+                                    data-id="<%= p.id %>"
+                                    data-nama="<%= p.nama %>"
+                                    data-harga="<%= p.harga %>"
+                                    data-stok="<%= p.stok %>"
+                                    data-ukuran="<%= Array.isArray(p.ukuran) ? p.ukuran.join(',') : (p.ukuran || '') %>"
+                                    <%= p.stok > 0 ? '' : 'disabled' %>>
+                                    <%= p.stok > 0 ? 'Beli' : 'Stok habis' %>
+                                  </button>
                   <!-- [KOMENTAR] tombol buka komentar produk -->
                   <button
                     type="button"
@@ -775,6 +830,77 @@
       }
     });
 
+        // [PESANAN] Beli produk lewat POST /api/pesanan
+        const modalBeliEl = document.getElementById('modalBeli');
+    const formBeli = document.getElementById('formBeli');
+    let produkBeli = null;
+
+    function hitungTotalBeli() {
+      const jumlah = Number(formBeli.elements.jumlah.value) || 0;
+      document.getElementById('beliTotal').textContent = formatRupiahClient(produkBeli.harga * jumlah);
+    }
+
+    function bukaBeli(btn) {
+      produkBeli = { id: Number(btn.dataset.id), harga: Number(btn.dataset.harga), stok: Number(btn.dataset.stok) };
+      document.getElementById('judulBeli').textContent = 'Beli: ' + btn.dataset.nama;
+
+      if (formBeli) {
+        formBeli.reset();
+        const pilihanUkuran = formBeli.elements.ukuran;
+        pilihanUkuran.innerHTML = '';
+        btn.dataset.ukuran.split(',').filter(Boolean).forEach((u) => {
+          const option = document.createElement('option');
+          option.value = u.trim();
+          option.textContent = u.trim();
+          pilihanUkuran.appendChild(option);
+        });
+        formBeli.elements.jumlah.max = Math.min(produkBeli.stok, 10);
+        document.getElementById('beliInfo').textContent =
+          `Harga ${formatRupiahClient(produkBeli.harga)} · Stok ${produkBeli.stok}`;
+        hitungTotalBeli();
+      }
+      bootstrap.Modal.getOrCreateInstance(modalBeliEl).show();
+    }
+
+    async function kirimPesanan(e) {
+      e.preventDefault();
+      const btnPesan = document.getElementById('btnPesan');
+      btnPesan.disabled = true;
+      btnPesan.textContent = 'Memproses...';
+
+      try {
+        const response = await fetch('/api/pesanan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            produk_id: produkBeli.id,
+            ukuran: Number(formBeli.elements.ukuran.value),
+            jumlah: Number(formBeli.elements.jumlah.value),
+          }),
+        });
+        const hasil = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(hasil.message || 'Gagal membuat pesanan');
+
+        alert(`Pesanan ${hasil.data.kode} berhasil dibuat!\nTotal: ${formatRupiahClient(hasil.data.total)}`);
+        location.reload();
+      } catch (error) {
+        alert(error.message);
+        btnPesan.disabled = false;
+        btnPesan.textContent = 'Pesan sekarang';
+      }
+    }
+
+    // Form beli hanya ada jika pengunjung sudah login
+    if (formBeli) {
+      formBeli.addEventListener('submit', kirimPesanan);
+      formBeli.elements.jumlah.addEventListener('input', hitungTotalBeli);
+    }
+
+    document.addEventListener('click', function (e) {
+      const btnBeliProduk = e.target.closest('.btn-beli');
+      if (btnBeliProduk) bukaBeli(btnBeliProduk);
+    });
+
     // Chatbox UI + koneksi ke POST /api/chat
     const chatboxToggle = document.getElementById('chatboxToggle');
     const chatboxPanel = document.getElementById('chatboxPanel');
@@ -1237,8 +1363,14 @@
 
       const btnBeli = document.createElement('button');
       btnBeli.type = 'button';
-      btnBeli.className = 'btn btn-outline-primary w-100';
-      btnBeli.textContent = 'Tambah ke keranjang';
+      btnBeli.className = 'btn btn-primary w-100 btn-beli';
+      btnBeli.dataset.id = p.id;
+      btnBeli.dataset.nama = p.nama;
+      btnBeli.dataset.harga = p.harga;
+      btnBeli.dataset.stok = p.stok;
+      btnBeli.dataset.ukuran = Array.isArray(p.ukuran) ? p.ukuran.join(',') : (p.ukuran || '');
+      btnBeli.disabled = Number(p.stok) <= 0;
+      btnBeli.textContent = Number(p.stok) > 0 ? 'Beli' : 'Stok habis';
 
       const btnKomentar = document.createElement('button');
       btnKomentar.type = 'button';
