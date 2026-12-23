@@ -25,7 +25,8 @@ router.get('/produk/:id', produkController.getProdukById);
 router.get('/produk/:id/komentar', komentarController.getKomentarByProduk);
 // Komentar & rating hanya boleh dikirim oleh akun yang sedang login
 router.post('/produk/:id/komentar', requireAuth, komentarController.createKomentar);
-router.delete('/komentar/:id', komentarController.deleteKomentar);
+// Hapus komentar wajib login. Admin atau pemilik dicek di controller
+router.delete('/komentar/:id', requireAuth, komentarController.deleteKomentar);
 // Pesanan hanya boleh dibuat oleh akun yang sedang login
 router.post('/pesanan', requireAuth, pesananController.createPesanan);
 

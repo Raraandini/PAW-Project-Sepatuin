@@ -58,7 +58,7 @@ exports.createKomentar = async (req, res) => {
       return res.status(404).json({ status: 'error', message: 'Produk tidak ditemukan' });
     }
 
-    const item = await Komentar.create(produkId, { nama, isi, rating });
+    const item = await Komentar.create(produkId, { userId: req.user?.id, nama, isi, rating });
     res.status(201).json({ status: 'ok', message: 'Komentar berhasil ditambahkan', data: item });
     
     // Dikirim setelah komentar tersimpan, tanpa membuat pengguna menunggu Telegram
@@ -74,6 +74,18 @@ exports.deleteKomentar = async (req, res) => {
     const id = parseId(req.params.id);
     if (id === null) {
       return res.status(400).json({ status: 'error', message: 'ID harus berupa angka' });
+    }
+
+    const komentar = await Komentar.getById(id);
+    if (!komentar) {
+      return res.status(404).json({ status: 'error', message: 'Komentar tidak ditemukan' });
+    }
+
+    // Admin boleh menghapus semua komentar, pengguna biasa hanya komentar miliknya
+    const isAdmin = req.user?.role === 'admin';
+    const isPemilik = komentar.user_id !== null && komentar.user_id === Number(req.user?.id);
+    if (!isAdmin && !isPemilik) {
+      return res.status(403).json({ status: 'error', message: 'Kamu hanya boleh menghapus komentar milikmu sendiri' });
     }
 
     const ok = await Komentar.remove(id);

@@ -6,6 +6,7 @@ function formatRow(row) {
   return {
     id: row.id,
     produk_id: row.produk_id,
+    user_id: row.user_id ?? null,
     nama: row.nama,
     rating: row.rating,
     isi: row.isi,
@@ -29,14 +30,21 @@ async function getByProduk(produkId) {
 }
 
 // Tambah komentar baru pada produk
-async function create(produkId, { nama, isi, rating }) {
+async function create(produkId, { userId, nama, isi, rating }) {
   const created = await Komentar.create({
     produk_id: Number(produkId),
+    user_id: Number(userId) || null,
     nama: nama && String(nama).trim() ? String(nama).trim().slice(0, 50) : 'Anonim',
     rating: Number(rating) || 5,
     isi: String(isi).trim(),
   });
   return formatRow(created);
+}
+
+// Ambil satu komentar berdasarkan ID (untuk cek pemilik sebelum dihapus)
+async function getById(id) {
+  const row = await Komentar.findByPk(Number(id));
+  return row ? formatRow(row) : null;
 }
 
 // Hapus komentar berdasarkan ID. Return false kalau tidak ketemu
@@ -45,4 +53,4 @@ async function remove(id) {
   return deletedCount > 0;
 }
 
-module.exports = { produkAda, getByProduk, create, remove };
+module.exports = { produkAda, getByProduk, getById, create, remove };

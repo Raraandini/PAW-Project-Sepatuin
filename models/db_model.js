@@ -83,6 +83,11 @@ const Komentar = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    // ID akun penulis. Kosong untuk komentar lama, yang hanya boleh dihapus admin
+    user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     nama: {
       type: DataTypes.STRING(50),
       allowNull: false,
@@ -170,6 +175,12 @@ async function ensureKomentarRatingColumn() {
       type: DataTypes.INTEGER,
       allowNull: false,
       defaultValue: 5,
+    });
+  }
+  if (!tableDesc.user_id) {
+    await queryInterface.addColumn('komentar', 'user_id', {
+      type: DataTypes.INTEGER,
+      allowNull: true,
     });
   }
 }

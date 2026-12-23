@@ -702,6 +702,16 @@
 
     let komentarProdukId = null;
 
+    // Akun yang sedang login (hanya id dan role) untuk menentukan siapa yang boleh menghapus
+    const penggunaLogin = <%- JSON.stringify(user ? { id: user.id, role: user.role } : null).replace(/</g, '\\u003c') %>;
+
+    // Tombol Hapus hanya untuk admin atau pemilik komentar. Server tetap memeriksa ulang
+    function bolehHapusKomentar(k) {
+      if (!penggunaLogin) return false;
+      if (penggunaLogin.role === 'admin') return true;
+      return k.user_id !== null && k.user_id === penggunaLogin.id;
+    }
+
     // Render satu komentar (pakai textContent agar aman dari XSS)
     function buatItemKomentar(k) {
       const item = document.createElement('div');
@@ -727,7 +737,7 @@
       btnHapus.textContent = 'Hapus';
 
       header.appendChild(info);
-      header.appendChild(btnHapus);
+      if (bolehHapusKomentar(k)) header.appendChild(btnHapus);
 
       const isi = document.createElement('div');
       isi.className = 'mt-1';
