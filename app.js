@@ -13,6 +13,7 @@ const authRoutes = require('./routes/authRoutes');
 const { initDatabase } = require('./models/db_model');
 const User = require('./models/userModel');
 const { ensureAdmin } = require('./models/seedAdmin');
+const { startBot } = require('./bot/bot');
 
 const app = express();
 app.disable('x-powered-by');
@@ -72,6 +73,7 @@ async function startServer() {
     app.listen(config.port, () => {
       console.log(`Server berjalan di http://localhost:${config.port}`);
     });
+    startBot();
   } catch (err) {
     console.error('Gagal menjalankan server:', err.message);
     process.exit(1);
