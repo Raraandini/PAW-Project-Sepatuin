@@ -1,5 +1,6 @@
 // Controller request komentar ambil/ubah data di Model (MySQL) -> kirim response JSON
 const Komentar = require('../models/komentarModel');
+const telegramService = require('../services/telegram.service');
 
 const MAKS_ISI = 500;
 
@@ -59,6 +60,9 @@ exports.createKomentar = async (req, res) => {
 
     const item = await Komentar.create(produkId, { nama, isi, rating });
     res.status(201).json({ status: 'ok', message: 'Komentar berhasil ditambahkan', data: item });
+    
+    // Dikirim setelah komentar tersimpan, tanpa membuat pengguna menunggu Telegram
+    telegramService.notifikasiKomentarBaru(item);
   } catch (err) {
     handleError(res, err);
   }
