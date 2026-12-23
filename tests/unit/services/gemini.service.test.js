@@ -39,6 +39,14 @@ describe('Unit Test: gemini.service', () => {
 
       expect(instruction).toContain('(Belum ada produk tersedia)');
     });
+
+    it('memuat aturan privasi agar AI tidak meminta atau mengulang data pribadi', async () => {
+      vi.spyOn(Produk, 'getAll').mockResolvedValue([]);
+
+      const instruction = await geminiService.buildSystemInstruction();
+
+      expect(instruction).toContain('Jangan pernah meminta data pribadi');
+    });
   });
 
   describe('generateChatReply', () => {
