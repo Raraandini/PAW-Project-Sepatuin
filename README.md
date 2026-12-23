@@ -1,15 +1,17 @@
 # Sepatuin
 
-**Sepatuin** adalah aplikasi web e-commerce katalog sepatu B2C yang dirancang untuk mempercepat dan mempermudah calon pembeli dalam mencari informasi produk. Aplikasi ini menggabungkan katalog produk sepatu dengan asisten virtual AI berbasis Google Gemini untuk menjawab pertanyaan seputar kategori, harga, ketersediaan ukuran, perbandingan produk, hingga panduan pembelian secara instan.
+**Sepatuin** adalah aplikasi web e-commerce katalog sepatu B2C yang dirancang untuk mempercepat dan mempermudah calon pembeli dalam mencari informasi produk. Aplikasi ini menggabungkan katalog produk sepatu dengan asisten virtual AI berbasis Google Gemini untuk menjawab pertanyaan seputar kategori, harga, ketersediaan ukuran, perbandingan produk, hingga panduan pembelian secara instan. Pembeli dapat memesan sepatu langsung dari halaman utama, dan admin menerima notifikasi pesanan serta komentar baru melalui bot Telegram.
 
 ## Fitur Utama (Berdasarkan PRD & Implementasi)
 
 - **Pencarian & Layanan Informasi via Chatbot AI (`F-01`):** Widget chatbot interaktif di pojok kanan bawah halaman yang menggunakan Google Gemini API untuk menjawab pertanyaan seputar daftar kategori sepatu, harga produk, ketersediaan ukuran/stok, panduan alur transaksi, serta tips perawatan sepatu.
 - **Perbandingan Produk (`F-02`):** Membantu pengguna membandingkan spesifikasi, harga, dan ketersediaan ukuran antarproduk sepatu yang dipilih.
-- **Komentar / Ulasan Produk (`F-03`):** Memungkinkan pengguna menambah, melihat, dan menghapus ulasan pengalaman terhadap produk sepatu. **Wajib login/daftar akun** sebelum boleh berkomentar atau memberi bintang rating — nama pengomentar diambil dari akun yang sedang login.
+- **Komentar / Ulasan Produk (`F-03`):** Memungkinkan pengguna menambah, melihat, dan menghapus ulasan pengalaman terhadap produk sepatu. **Wajib login/daftar akun** sebelum boleh berkomentar atau memberi bintang rating — nama pengomentar diambil dari akun yang sedang login. Komentar hanya bisa dihapus oleh **pemiliknya** atau **admin** (moderasi komentar spam).
 - **Manajemen Katalog Produk (CRUD):** Pengelolaan data produk dan kategori sepatu melalui REST API dan tampilan halaman web berbasis EJS.
 - **Login, Register & Role Admin (`F-04`):** Pengunjung wajib punya akun untuk masuk (halaman `/register` bila belum punya). Ada role `user` dan `admin` — hanya **admin** yang bisa menambah, mengedit, dan menghapus produk sepatu lewat section "Manajemen Produk" di halaman utama. Akun admin dibuat otomatis saat server start dari `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`.
-- **Validasi Input & Logging:** Pemeriksaan pesan chatbot (`validateChatInput`) agar mampu menangani input kosong atau tidak valid, serta pencatatan aktivitas request (`logger`).
+- **Pemesanan Sepatu (`US-04`, `M-02`):** Tombol **Beli** pada kartu produk untuk memilih ukuran dan jumlah, lalu membuat pesanan (**wajib login**). Ukuran dan stok dicek, stok dikurangi dalam satu transaksi database, dan pesanan mendapat kode `SPT-xxxx`. Pembayaran tidak diproses karena termasuk *out of scope* PRD.
+- **Integrasi Telegram Bot:** Notifikasi otomatis ke admin setiap ada pesanan atau komentar baru, serta command khusus admin `/stok` dan `/pesanan` yang membaca data langsung dari database. Bot menerima pesan dengan Long Polling.
+- **Validasi Input & Logging:** Pemeriksaan pesan chatbot (`validateChatInput`) agar mampu menangani input kosong atau tidak valid, serta pencatatan aktivitas request (`logger`). Chatbot juga menolak pertanyaan di luar konteks, mendeteksi prompt injection, dan tidak meminta data pribadi. Input lain dibersihkan oleh `sanitizeBody`, dan header keamanan dipasang oleh `securityHeaders`.
 - **Automated Testing & Code Coverage:** Pengujian unit dan integrasi otomatis menggunakan Vitest.
 
 ## Teknologi
@@ -19,50 +21,72 @@
 - [Sequelize](https://sequelize.org/)
 - [EJS](https://ejs.co/) sebagai view engine
 - [Google Gemini AI](https://ai.google.dev/)
+- [Bootstrap 5](https://getbootstrap.com/) via CDN untuk styling
+- [Telegram Bot API](https://core.telegram.org/bots/api) untuk notifikasi dan command admin
 - [Vitest](https://vitest.dev/) untuk unit & integration testing
 
 ## Struktur Proyek
 
 ```text
 PAW-Project-Sepatuin/
+├── bot/
+│   ├── bot.js                 # Long polling Telegram
+│   └── commands.js            # Command /start, /stok, /pesanan
 ├── config/
 │   ├── config.js
 │   ├── db.js
-│   └── gemini.js
+│   ├── gemini.js
+│   └── telegram.js
 ├── controllers/
+│   ├── authController.js
 │   ├── chat.controller.js
 │   ├── halamanController.js
 │   ├── komentarController.js
+│   ├── pesananController.js
 │   ├── produkController.js
 │   └── statusController.js
 ├── middlewares/
+│   ├── authMiddleware.js
 │   ├── logger.js
+│   ├── sanitizeBody.js
+│   ├── securityHeaders.js
 │   └── validateChatInput.js
 ├── models/
 │   ├── db_model.js
 │   ├── komentarModel.js
-│   └── produkModel.js
+│   ├── pesananModel.js
+│   ├── produkModel.js
+│   ├── seedAdmin.js
+│   └── userModel.js
 ├── public/
 ├── routes/
 │   ├── apiRoutes.js
+│   ├── authRoutes.js
 │   ├── chat.routes.js
 │   └── webRoutes.js
+├── scripts/
+│   ├── evaluasi-ai.js
+│   └── simulasi-kuota-habis.js
 ├── services/
-│   └── gemini.service.js
+│   ├── gemini.service.js
+│   ├── produk.service.js      # Katalog bersama untuk chatbot dan /stok
+│   └── telegram.service.js    # Kirim pesan dan notifikasi Telegram
 ├── tests/
 │   ├── fixtures/
 │   ├── integration/
+│   ├── keamanan/
 │   ├── setup/
 │   └── unit/
-├── tugas/
-│   └── week11-tugas.md
+├── tugas/                     # Laporan tugas week11 sampai week14
 ├── utils/
 │   └── formatRupiah.js
 ├── views/
 │   ├── partials/
 │   ├── 404.ejs
 │   ├── homepage.ejs
-│   └── info-jurnal.ejs
+│   ├── info-jurnal.ejs
+│   ├── login.ejs
+│   └── register.ejs
 ├── .env.example
 ├── .gitignore
 ├── app.js
@@ -72,7 +96,7 @@ PAW-Project-Sepatuin/
 └── vitest.config.js
 ```
 
-`app.js` menginisialisasi Express, mengatur view engine EJS, memasang middleware (`logger`, `express.json()`, dan `express.static` untuk folder `public`), serta mendaftarkan route API, route chat, dan route halaman web.
+`app.js` menginisialisasi Express, mengatur view engine EJS, memasang middleware (`logger`, `securityHeaders`, `express.json()`, `cookieParser`, `attachUser`, dan `express.static` untuk folder `public`), mendaftarkan route auth, API, chat, dan halaman web, lalu menyiapkan database, membuat akun admin, menjalankan server, dan menyalakan bot Telegram.
 
 ## Persiapan
 
@@ -90,7 +114,7 @@ Pastikan sudah terpasang:
    CREATE DATABASE sepatuin_db;
    ```
 
-2. Buat file `.env` dari `.env.example` dan sesuaikan kredensial database serta `GEMINI_API_KEY`.
+2. Buat file `.env` dari `.env.example` dan sesuaikan kredensial database, `GEMINI_API_KEY`, `JWT_SECRET`, serta akun admin (`ADMIN_EMAIL`, `ADMIN_PASSWORD`). Untuk bot Telegram, isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` (opsional, lihat bagian **Bot Telegram**). File `.env` tidak boleh di-commit.
 
 3. Install dependency dan jalankan server:
 
@@ -106,17 +130,18 @@ Pastikan sudah terpasang:
    http://localhost:3000
    ```
 
-Tabel `produk` dan `kategori` dibuat otomatis saat server pertama kali berjalan.
+Tabel `kategori`, `produk`, `komentar`, `pesanan`, dan `users` dibuat otomatis saat server pertama kali berjalan, termasuk data produk awal dan akun admin.
 
 ## Menjalankan Pengujian
 
 ```bash
-npx vitest run tests/unit
-npx vitest run tests/integration
-npx vitest run --coverage
+npm test                  # semua tes
+npm run test:unit         # unit test
+npm run test:integration  # integration test
+npm run test:coverage     # code coverage
 ```
 
-Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas.md`](./tugas/week11-tugas.md).
+Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas.md`](./tugas/week11-tugas.md). Laporan minggu berikutnya: [keamanan (week 12)](./tugas/week12-tugas.md), [evaluasi AI (week 13)](./tugas/week13-tugas.md), dan [integrasi Telegram (week 14)](./tugas/week14-tugas.md).
 
 ## Route Halaman & API
 
@@ -131,14 +156,32 @@ Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas
 | POST   | `/api/auth/logout`         | Logout dan menghapus cookie `token`                         |
 | GET    | `/api/status`              | Mengecek status server / API                                |
 | GET    | `/api/produk`              | Menampilkan seluruh data produk dari database               |
+| GET    | `/api/produk/search?q=`    | Mencari produk berdasarkan nama, label, ukuran, atau kategori |
 | GET    | `/api/produk/:id`          | Mengambil detail satu data produk berdasarkan ID            |
 | POST   | `/api/produk`              | Menambah produk — **wajib login sebagai admin**             |
 | PUT    | `/api/produk/:id`          | Memperbarui produk — **wajib login sebagai admin**          |
 | DELETE | `/api/produk/:id`          | Menghapus produk — **wajib login sebagai admin**            |
 | GET    | `/api/produk/:id/komentar` | Menampilkan daftar komentar berdasarkan ID produk           |
 | POST   | `/api/produk/:id/komentar` | Menambah komentar/rating — **wajib login** (nama dari akun)  |
-| DELETE | `/api/komentar/:id`        | Menghapus komentar berdasarkan ID komentar                  |
+| DELETE | `/api/komentar/:id`        | Menghapus komentar — **wajib login**, hanya pemilik atau admin |
+| POST   | `/api/pesanan`             | Membuat pesanan dan mengurangi stok — **wajib login**        |
 | POST   | `/api/chat`                | Mengirim pesan ke chatbot AI Gemini dan menerima balasan    |
+
+## Bot Telegram
+
+1. Buat bot lewat [@BotFather](https://t.me/BotFather) dengan `/newbot`, lalu salin token ke `TELEGRAM_BOT_TOKEN` di `.env`.
+2. Jalankan server, kirim `/start` ke bot, lalu salin Chat ID yang dibalas bot ke `TELEGRAM_CHAT_ID`.
+3. Restart server. Bot berjalan dengan Long Polling, jadi tidak butuh webhook atau domain publik.
+
+| Command / Event | Keterangan |
+| --------------- | ---------- |
+| Pesanan baru    | Notifikasi otomatis ke admin: nomor pesanan, pelanggan, produk, ukuran, jumlah, total, sisa stok |
+| Komentar baru   | Notifikasi otomatis ke admin: produk, nama, rating, isi komentar |
+| `/start`        | Daftar perintah (admin) atau Chat ID pengirim (selain admin) |
+| `/stok`         | Stok terbaru semua produk dari database — **khusus admin** |
+| `/pesanan`      | 5 pesanan terbaru dari database — **khusus admin** |
+
+Satu token hanya boleh dipakai oleh satu server yang sedang polling, jadi setiap anggota yang menjalankan project di laptopnya sebaiknya memakai bot sendiri. Jangan pernah meng-commit token bot.
 
 UML
 1. Class Diagram <img width="3576" height="1301" alt="01_Class_Diagram" src="https://github.com/user-attachments/assets/8ac7dfcd-3949-43d2-abc9-766e4849672a" />
