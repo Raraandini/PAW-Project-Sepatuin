@@ -1,4 +1,5 @@
-// Entry point: inisialisasi Express, pasang middleware, routes, dan jalankan server
+// Entry point Express: pasang view engine, middleware, dan routes.
+// Proses start server (database, admin, bot) ada di server.js
 const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
@@ -6,14 +7,11 @@ const config = require('./config/config');
 const logger = require('./middlewares/logger');
 const { securityHeaders } = require('./middlewares/securityHeaders');
 const { attachUser } = require('./middlewares/authMiddleware');
+const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chatRoutes');
 const webRoutes = require('./routes/webRoutes');
 const authRoutes = require('./routes/authRoutes');
-const { initDatabase } = require('./models/db_model');
-const User = require('./models/userModel');
-const { ensureAdmin } = require('./models/seedAdmin');
-const { startBot } = require('./bot/bot');
 
 const app = express();
 app.disable('x-powered-by');
@@ -39,49 +37,17 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Routes Auth (/login, /register, /api/auth/*)
 app.use('/', authRoutes);
 
-// Endpoint chat AI ada di routes/chat.routes.js
+// Endpoint chat AI
 app.use('/api/chat', chatRoutes);
 
-// Semua endpoint API ada di routes/apiRoutes.js
+// Semua endpoint API lainnya
 app.use('/api', apiRoutes);
 
 // Halaman web
 app.use('/', webRoutes);
 
-// 404 handler
-app.use((req, res) => {
-  if (req.originalUrl.startsWith('/api')) {
-    return res.status(404).json({ status: 'error', message: 'Endpoint tidak ditemukan' });
-  }
-  res.status(404).render('404', { title: 'Halaman tidak ditemukan' });
-});
-
-// Error handler (harus paling bawah). Menangkap error dari route supaya server tidak mati
-app.use((err, req, res, next) => {
-  console.error(err);
-  if (req.originalUrl.startsWith('/api')) {
-    return res.status(500).json({ status: 'error', message: 'Server error' });
-  }
-  res.status(500).send('Terjadi kesalahan di server');
-});
-
-async function startServer() {
-  try {
-    await initDatabase();
-    await User.sync();
-    await ensureAdmin();
-    app.listen(config.port, () => {
-      console.log(`Server berjalan di http://localhost:${config.port}`);
-    });
-    startBot();
-  } catch (err) {
-    console.error('Gagal menjalankan server:', err.message);
-    process.exit(1);
-  }
-}
-
-if (require.main === module) {
-  startServer();
-}
+// 404 & error handler (harus paling bawah)
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
