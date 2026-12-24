@@ -1,10 +1,9 @@
 // Model: operasi pesanan ke MySQL. Stok dicek dan dikurangi dalam satu transaksi
 const { Pesanan, Produk, sequelize } = require('./db_model');
+const AppError = require('../utils/appError');
 
 function buatError(statusCode, message) {
-  const err = new Error(message);
-  err.statusCode = statusCode;
-  return err;
+  return new AppError(statusCode, message);
 }
 
 function buatKode(id) {
