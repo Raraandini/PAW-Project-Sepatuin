@@ -1,6 +1,6 @@
 // Bot Telegram dengan long polling: aplikasi terus bertanya ke Telegram apakah ada pesan baru
 const telegramConfig = require('../config/telegram');
-const telegramService = require('../services/telegram.service');
+const telegramService = require('../services/telegramService');
 const { prosesCommand } = require('./commands');
 
 const JEDA_GAGAL_MS = 5000;

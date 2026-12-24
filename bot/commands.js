@@ -1,5 +1,5 @@
 // Daftar command bot Telegram. Setiap command mengembalikan teks balasan
-const { buatTeksKatalog } = require('../services/produk.service');
+const { buatTeksKatalog } = require('../services/produkService');
 const Pesanan = require('../models/pesananModel');
 const formatRupiah = require('../utils/formatRupiah');
 const telegramConfig = require('../config/telegram');

@@ -1,5 +1,5 @@
 // Controller: validasi prompt & deteksi prompt injection sebelum diteruskan ke Gemini
-const geminiService = require('../services/gemini.service');
+const geminiService = require('../services/geminiService');
 
 // Pola umum prompt injection / jailbreak / role-override
 const INJECTION_PATTERNS = [

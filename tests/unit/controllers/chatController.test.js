@@ -1,10 +1,10 @@
-// tests/unit/controllers/chat.controller.test.js
+// tests/unit/controllers/chatController.test.js
 import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const chatController = require('../../../controllers/chat.controller');
-const geminiService = require('../../../services/gemini.service');
+const chatController = require('../../../controllers/chatController');
+const geminiService = require('../../../services/geminiService');
 
 function createMockRes() {
   const res = {};
@@ -13,7 +13,7 @@ function createMockRes() {
   return res;
 }
 
-describe('Unit Test: chat.controller', () => {
+describe('Unit Test: chatController', () => {
   it('handleChat membersihkan karakter kontrol lalu memanggil geminiService', async () => {
     const replySpy = vi
       .spyOn(geminiService, 'generateChatReply')

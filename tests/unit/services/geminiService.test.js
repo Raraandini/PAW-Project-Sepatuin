@@ -1,14 +1,14 @@
-// tests/unit/services/gemini.service.test.js
+// tests/unit/services/geminiService.test.js
 import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'module';
 import { sampleProducts } from '../../fixtures/products';
 
 const require = createRequire(import.meta.url);
-const geminiService = require('../../../services/gemini.service');
+const geminiService = require('../../../services/geminiService');
 const geminiConfig = require('../../../config/gemini');
 const Produk = require('../../../models/produkModel');
 
-describe('Unit Test: gemini.service', () => {
+describe('Unit Test: geminiService', () => {
   describe('buildSystemInstruction', () => {
     it('menyertakan daftar produk lengkap dari database', async () => {
       vi.spyOn(Produk, 'getAll').mockResolvedValue(sampleProducts);

@@ -1,6 +1,6 @@
 // Service: komunikasi ke Gemini API dengan konteks katalog produk dari database
 const geminiConfig = require('../config/gemini');
-const { buatTeksKatalog } = require('./produk.service');
+const { buatTeksKatalog } = require('./produkService');
 
 // Daftar error layanan AI.
 // "publicMessage" aman ditampilkan ke pengguna. Detail teknis hanya masuk log server.
