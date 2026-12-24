@@ -1,9 +1,7 @@
-// config/db.js
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+// Konfigurasi koneksi Sequelize ke database MySQL/MariaDB
+require('./env');
 const { Sequelize } = require('sequelize');
 
-// Buat koneksi Sequelize ke database MySQL/MariaDB
 const sequelize = new Sequelize(
   process.env.DB_NAME,
   process.env.DB_USER,
@@ -17,4 +15,3 @@ const sequelize = new Sequelize(
 );
 
 module.exports = sequelize;
-

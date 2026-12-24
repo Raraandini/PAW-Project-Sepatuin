@@ -1,10 +1,9 @@
 const jwt = require('jsonwebtoken');
-
-const getSecret = () => process.env.JWT_SECRET || 'sepatuin_super_secret_key_2026';
+const authConfig = require('../config/auth');
 
 // Membaca user yang sedang login (opsional, tidak memblokir halaman)
 exports.attachUser = (req, res, next) => {
-  const token = req.cookies?.token;
+  const token = req.cookies?.[authConfig.cookieName];
   if (!token) {
     console.log('[AUTH] Tidak ada cookie token pada request:', req.originalUrl);
     req.user = null;
@@ -13,7 +12,7 @@ exports.attachUser = (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, getSecret());
+    const decoded = jwt.verify(token, authConfig.jwtSecret());
     console.log('[AUTH] Login terbaca:', decoded.email, '| role:', decoded.role);
     req.user = decoded;
     res.locals.user = decoded;
@@ -27,7 +26,7 @@ exports.attachUser = (req, res, next) => {
 
 // Wajib login
 exports.requireAuth = (req, res, next) => {
-  const token = req.cookies?.token || req.headers.authorization?.split(' ')[1];
+  const token = req.cookies?.[authConfig.cookieName] || req.headers.authorization?.split(' ')[1];
   if (!token) {
     if (req.originalUrl.startsWith('/api/')) {
       return res.status(401).json({ status: 'error', message: 'Silakan login terlebih dahulu' });
@@ -36,7 +35,7 @@ exports.requireAuth = (req, res, next) => {
   }
 
   try {
-    req.user = jwt.verify(token, getSecret());
+    req.user = jwt.verify(token, authConfig.jwtSecret());
     next();
   } catch (err) {
     if (req.originalUrl.startsWith('/api/')) {

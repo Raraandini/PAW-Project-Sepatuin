@@ -1,4 +1,6 @@
 // Konfigurasi aplikasi (environment)
+require('./env');
+
 module.exports = {
   port: process.env.PORT || 3000,
   appName: 'Sepatuin',

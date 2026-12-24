@@ -1,6 +1,5 @@
 // Konfigurasi Telegram Bot (nilainya diisi lewat file .env, jangan ditulis di sini)
-const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+require('./env');
 
 module.exports = {
   botToken: (process.env.TELEGRAM_BOT_TOKEN || '').trim(),
