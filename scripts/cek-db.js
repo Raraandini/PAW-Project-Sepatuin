@@ -1,4 +1,5 @@
-const sequelize = require('./config/db');
+// Cek koneksi database. Jalankan: npm run db:cek
+const sequelize = require('../config/db');
 
 async function testConnection() {
   try {

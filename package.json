@@ -8,6 +8,7 @@
     "dev": "node --watch server.js",
     "dev:kuota-habis": "node -r ./scripts/simulasi-kuota-habis.js server.js",
     "evaluasi:ai": "node scripts/evaluasi-ai.js",
+    "db:cek": "node scripts/cek-db.js",
     "test": "vitest run --configLoader native",
     "test:unit": "vitest run tests/unit --configLoader native",
     "test:integration": "vitest run tests/integration --configLoader native",

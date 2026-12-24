@@ -26,7 +26,7 @@ describe('Unit Test: logger middleware', () => {
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('GET /api/produk 200'));
     expect(appendSpy).toHaveBeenCalledTimes(1);
     expect(appendSpy.mock.calls[0][0]).toBe(
-      path.resolve(__dirname, '../../../middlewares/logProduk.txt')
+      path.resolve(__dirname, '../../../logs/logProduk.txt')
     );
     expect(appendSpy.mock.calls[0][1]).toContain('"Produk response: 200"');
   });
