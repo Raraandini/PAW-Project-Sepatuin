@@ -29,17 +29,21 @@
 
 ```text
 PAW-Project-Sepatuin/
+├── app.js                      # Aplikasi Express: view engine, middleware, routes
+├── server.js                   # Entry point: inisialisasi database, admin, listen, bot
 ├── bot/
-│   ├── bot.js                 # Long polling Telegram
-│   └── commands.js            # Command /start, /stok, /pesanan
+│   ├── bot.js                  # Long polling Telegram
+│   └── commands.js             # Command /start, /stok, /pesanan
 ├── config/
-│   ├── config.js
-│   ├── db.js
-│   ├── gemini.js
-│   └── telegram.js
+│   ├── auth.js                 # Secret & masa berlaku JWT
+│   ├── config.js               # Konfigurasi aplikasi (port, nama, Chatbase)
+│   ├── db.js                   # Koneksi Sequelize ke MySQL
+│   ├── env.js                  # Memuat .env sekali untuk semua config
+│   ├── gemini.js               # Konfigurasi Gemini API
+│   └── telegram.js             # Konfigurasi Telegram Bot
 ├── controllers/
 │   ├── authController.js
-│   ├── chat.controller.js
+│   ├── chatController.js
 │   ├── halamanController.js
 │   ├── komentarController.js
 │   ├── pesananController.js
@@ -47,7 +51,8 @@ PAW-Project-Sepatuin/
 │   └── statusController.js
 ├── middlewares/
 │   ├── authMiddleware.js
-│   ├── logger.js
+│   ├── errorHandler.js         # Handler 404 & error terakhir
+│   ├── logger.js               # Log request + log per fitur ke logs/
 │   ├── sanitizeBody.js
 │   ├── securityHeaders.js
 │   └── validateChatInput.js
@@ -59,44 +64,64 @@ PAW-Project-Sepatuin/
 │   ├── seedAdmin.js
 │   └── userModel.js
 ├── public/
+│   ├── css/                    # auth.css, homepage.css, style.css
+│   └── js/                     # chatbase.js, footer.js, homepage.js, login.js, register.js
 ├── routes/
 │   ├── apiRoutes.js
 │   ├── authRoutes.js
-│   ├── chat.routes.js
+│   ├── chatRoutes.js
 │   └── webRoutes.js
 ├── scripts/
+│   ├── cek-db.js               # Cek koneksi database (npm run db:cek)
 │   ├── evaluasi-ai.js
 │   └── simulasi-kuota-habis.js
 ├── services/
-│   ├── gemini.service.js
-│   ├── produk.service.js      # Katalog bersama untuk chatbot dan /stok
-│   └── telegram.service.js    # Kirim pesan dan notifikasi Telegram
+│   ├── authService.js          # Validasi akun, hash password, JWT
+│   ├── geminiService.js        # Komunikasi ke Gemini API
+│   ├── komentarService.js      # Validasi & hak hapus komentar
+│   ├── pesananService.js       # Validasi input pesanan
+│   ├── produkService.js        # Validasi produk + teks katalog
+│   └── telegramService.js      # Kirim pesan & notifikasi Telegram
 ├── tests/
 │   ├── fixtures/
 │   ├── integration/
 │   ├── keamanan/
 │   ├── setup/
 │   └── unit/
-├── tugas/                     # Laporan tugas week11 sampai week14
+├── tugas/                      # Laporan tugas week11 sampai week14
 ├── utils/
-│   └── formatRupiah.js
+│   ├── appError.js             # Error dengan status HTTP (AppError)
+│   ├── formatRupiah.js
+│   └── httpHelper.js           # parseId, sendError, handleError
 ├── views/
-│   ├── partials/
+│   ├── partials/               # head, navbar, footer, chatbot
 │   ├── 404.ejs
 │   ├── homepage.ejs
 │   ├── info-jurnal.ejs
 │   ├── login.ejs
 │   └── register.ejs
+├── logs/                       # Dibuat otomatis oleh logger (tidak di-commit)
 ├── .env.example
 ├── .gitignore
-├── app.js
 ├── package.json
 ├── package-lock.json
-├── test_db.js
 └── vitest.config.js
 ```
 
-`app.js` menginisialisasi Express, mengatur view engine EJS, memasang middleware (`logger`, `securityHeaders`, `express.json()`, `cookieParser`, `attachUser`, dan `express.static` untuk folder `public`), mendaftarkan route auth, API, chat, dan halaman web, lalu menyiapkan database, membuat akun admin, menjalankan server, dan menyalakan bot Telegram.
+`server.js` adalah entry point: menyiapkan database (`initDatabase`), tabel user, akun admin (`ensureAdmin`), menjalankan `app.listen`, lalu menyalakan bot Telegram. `app.js` hanya merangkai aplikasi Express: view engine EJS, variabel view, middleware (`logger`, `securityHeaders`, `express.json()`, `express.urlencoded()`, `cookieParser`, `attachUser`, `express.static` untuk folder `public`), lalu mendaftarkan route auth, chat, API, halaman web, serta handler 404 & error.
+
+## Arsitektur MVC
+
+| Layer | Lokasi | Tanggung jawab |
+| ----- | ------ | -------------- |
+| Model | `models/` | Definisi tabel Sequelize, query, transaksi stok, akses data |
+| View | `views/`, `public/` | Tampilan EJS + assets statis (CSS/JS dipisah dari view) |
+| Controller | `controllers/`, `routes/` | Menerima request, memanggil Service/Model, mengirim response |
+| Service | `services/` | Logika bisnis: validasi, autentikasi, notifikasi Telegram, AI |
+| Middleware | `middlewares/` | Auth, sanitasi body, validasi chat, logging, keamanan, error handler |
+| Config & Utils | `config/`, `utils/` | Konfigurasi env, koneksi DB, helper bersama (`AppError`, response HTTP, format Rupiah) |
+
+Alur request: `routes` → `middlewares` → `controller` → `service`/`model` → response JSON atau render EJS. Data untuk JS halaman dikirim lewat `<script type="application/json">` (`#pageData`), bukan campuran logika server di dalam file JS.
 
 ## Persiapan
 
