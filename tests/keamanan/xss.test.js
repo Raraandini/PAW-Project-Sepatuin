@@ -48,11 +48,11 @@ describe('Keamanan XSS & Output', () => {
     expect(res.status).toBe(400);
   });
 
-  it('tes statis: views/homepage.ejs memakai textContent untuk data dinamis dan tidak assign innerHTML dari data server', () => {
-    const html = fs.readFileSync(path.join(process.cwd(), 'views/homepage.ejs'), 'utf8');
-    expect(html).toContain('isi.textContent = k.isi');
-    expect(html).toContain('bubble.textContent = text');
-    expect(html).not.toMatch(/\.innerHTML\s*=\s*(k\.|p\.|data\.)/);
+  it('tes statis: public/js/homepage.js memakai textContent untuk data dinamis dan tidak assign innerHTML dari data server', () => {
+    const js = fs.readFileSync(path.join(process.cwd(), 'public/js/homepage.js'), 'utf8');
+    expect(js).toContain('isi.textContent = k.isi');
+    expect(js).toContain('bubble.textContent = text');
+    expect(js).not.toMatch(/\.innerHTML\s*=\s*(k\.|p\.|data\.)/);
   });
 
   it('respons membawa header Content-Security-Policy dan X-Content-Type-Options', async () => {

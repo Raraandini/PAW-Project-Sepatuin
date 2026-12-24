@@ -1,0 +1,117 @@
+  .chatbox-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .chatbox-toggle:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+  .chatbox-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .chatbox-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 92px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    z-index: 1050;
+    border-radius: 16px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    transform-origin: bottom right;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .chatbox-panel.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .chatbox-messages {
+    height: 260px;
+    overflow-y: auto;
+    background: #f8f9fa;
+  }
+  .chatbox-bubble-bot {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px 12px 12px 4px;
+    max-width: 85%;
+  }
+  .chatbox-bubble-user {
+    background: #0d6efd;
+    color: #ffffff;
+    border-radius: 12px 12px 4px 12px;
+    max-width: 85%;
+  }
+  .chatbox-bubble-error {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #664d03;
+  }
+  .chatbox-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+  }
+
+  .modal-bandingkan-dialog {
+    max-width: min(96vw, 1710px);
+  }
+  .banding-card {
+    background: #ffffff;
+    backdrop-filter: none;
+    border-radius: 14px;
+  }
+  .banding-card .list-group-item {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.98rem;
+  }
+  .banding-card:hover {
+    transform: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  .banding-pilih-item {
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    background: #ffffff;
+  }
+  .banding-pilih-item:hover {
+    border-color: var(--brand-pink) !important;
+    background: #fff5f9;
+  }
+  .banding-pilih-item.is-selected {
+    border-color: var(--brand-pink) !important;
+    background: #fff0f6;
+  }
+  .banding-pilih-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .banding-img {
+    height: 270px;
+    object-fit: cover;
+    border-radius: 12px 12px 0 0;
+  }
+  .banding-slot-kosong {
+    min-height: 420px;
+    border: 2px dashed #dee2e6;
+    border-radius: 14px;
+    background: #f8f9fa;
+  }
