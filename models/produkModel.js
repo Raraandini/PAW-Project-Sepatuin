@@ -58,7 +58,10 @@ async function resolveKategoriId(namaKategori, fallbackId = null) {
   return created.id;
 }
 
-// READ: Ambil semua produk beserta nama kategorinya, urut dari ID terkecil
+/**
+ * Mengambil seluruh daftar produk beserta nama kategorinya dari database, diurutkan berdasarkan ID menaik.
+ * @returns {Promise<Array<Object>>} Daftar produk yang sudah diformat untuk respons JSON.
+ */
 async function getAll() {
   const rows = await Produk.findAll({
     include: [{ model: Kategori, attributes: ['namaKategori'] }],
@@ -67,7 +70,11 @@ async function getAll() {
   return rows.map(formatRow);
 }
 
-// SEARCH: Cari produk di MySQL berdasarkan nama, kategori, ukuran, atau label
+/**
+ * Mencari produk di database berdasarkan kata kunci nama, kategori, ukuran, atau label.
+ * @param {string} keyword - Kata kunci pencarian produk.
+ * @returns {Promise<Array<Object>>} Daftar produk yang cocok dengan kata kunci.
+ */
 async function search(keyword) {
   const term = String(keyword || '').trim();
   if (!term) {
@@ -90,7 +97,11 @@ async function search(keyword) {
   return rows.map(formatRow);
 }
 
-// READ: Ambil satu produk berdasarkan ID. Return null kalau tidak ketemu
+/**
+ * Mengambil detail satu produk berdasarkan ID.
+ * @param {number|string} id - ID unik produk.
+ * @returns {Promise<Object|null>} Data produk jika ditemukan, atau null jika tidak ada.
+ */
 async function getById(id) {
   const row = await Produk.findByPk(Number(id), {
     include: [{ model: Kategori, attributes: ['namaKategori'] }],
@@ -107,7 +118,11 @@ async function getKategori() {
   return rows.map((r) => r.namaKategori);
 }
 
-// CREATE: Tambah produk baru ke database
+/**
+ * Menambahkan produk baru ke database beserta kategori terkait.
+ * @param {Object} data - Data produk baru (nama, kategori/kategori_id, harga, ukuran, stok, label, gambar).
+ * @returns {Promise<Object>} Data produk yang baru dibuat.
+ */
 async function create(data) {
   const kategoriId = await resolveKategoriId(data.kategori, data.kategori_id);
 
@@ -124,7 +139,12 @@ async function create(data) {
   return getById(created.id);
 }
 
-// UPDATE: Ubah data produk berdasarkan ID. Return null kalau tidak ketemu
+/**
+ * Memperbarui data produk berdasarkan ID.
+ * @param {number|string} id - ID produk yang akan diubah.
+ * @param {Object} data - Field produk yang ingin diperbarui.
+ * @returns {Promise<Object|null>} Data produk setelah diperbarui, atau null jika produk tidak ditemukan.
+ */
 async function update(id, data) {
   const current = await Produk.findByPk(Number(id));
   if (!current) return null;
@@ -153,7 +173,11 @@ async function update(id, data) {
   return getById(id);
 }
 
-// DELETE: Hapus produk berdasarkan ID. Return false kalau tidak ketemu
+/**
+ * Menghapus produk berdasarkan ID.
+ * @param {number|string} id - ID produk yang akan dihapus.
+ * @returns {Promise<boolean>} True jika produk berhasil dihapus, false jika tidak ditemukan.
+ */
 async function remove(id) {
   const deletedCount = await Produk.destroy({
     where: { id: Number(id) },

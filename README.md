@@ -11,8 +11,9 @@
 - **Login, Register & Role Admin (`F-04`):** Pengunjung wajib punya akun untuk masuk (halaman `/register` bila belum punya). Ada role `user` dan `admin` — hanya **admin** yang bisa menambah, mengedit, dan menghapus produk sepatu lewat section "Manajemen Produk" di halaman utama. Akun admin dibuat otomatis saat server start dari `ADMIN_EMAIL` / `ADMIN_PASSWORD` di `.env`.
 - **Pemesanan Sepatu (`US-04`, `M-02`):** Tombol **Beli** pada kartu produk untuk memilih ukuran dan jumlah, lalu membuat pesanan (**wajib login**). Ukuran dan stok dicek, stok dikurangi dalam satu transaksi database, dan pesanan mendapat kode `SPT-xxxx`. Pembayaran tidak diproses karena termasuk *out of scope* PRD.
 - **Integrasi Telegram Bot:** Notifikasi otomatis ke admin setiap ada pesanan atau komentar baru, serta command khusus admin `/stok` dan `/pesanan` yang membaca data langsung dari database. Bot menerima pesan dengan Long Polling.
-- **Validasi Input & Logging:** Pemeriksaan pesan chatbot (`validateChatInput`) agar mampu menangani input kosong atau tidak valid, serta pencatatan aktivitas request (`logger`). Chatbot juga menolak pertanyaan di luar konteks, mendeteksi prompt injection, dan tidak meminta data pribadi. Input lain dibersihkan oleh `sanitizeBody`, dan header keamanan dipasang oleh `securityHeaders`.
-- **Automated Testing & Code Coverage:** Pengujian unit dan integrasi otomatis menggunakan Vitest.
+- **Validasi Input & Logging:** Pemeriksaan pesan chatbot (`validateChatInput`) agar mampu menangani input kosong atau tidak valid, serta pencatatan request terstruktur JSON (`logger`) dengan `X-Request-Id` dan `response_time_ms` tanpa mencatat data sensitif. Chatbot juga menolak pertanyaan di luar konteks, mendeteksi prompt injection, dan tidak meminta data pribadi. Input lain dibersihkan oleh `sanitizeBody`, dan header keamanan dipasang oleh `securityHeaders`.
+- **Performance Monitoring & Load Testing:** Endpoint `GET /health`, `GET /ready` (cek koneksi MySQL), dan `GET /api/metrics` (total request, error 5xx, persentil latensi `p50`/`p95`/`p99`, serta penggunaan memori), ditambah script uji beban HTTP (`scripts/load-test.js`).
+- **Automated Testing & Code Coverage:** Pengujian unit dan integrasi otomatis menggunakan Vitest (22 file uji, 193 kasus uji).
 
 ## Teknologi
 
@@ -51,13 +52,14 @@ PAW-Project-Sepatuin/
 │   ├── chatController.js
 │   ├── halamanController.js
 │   ├── komentarController.js
+│   ├── monitoringController.js # Endpoint /health, /ready, /api/metrics
 │   ├── pesananController.js
 │   ├── produkController.js
 │   └── statusController.js
 ├── middlewares/
 │   ├── authMiddleware.js
 │   ├── errorHandler.js         # Handler 404 & error terakhir
-│   ├── logger.js               # Log request + log per fitur ke logs/
+│   ├── logger.js               # Request tracing (X-Request-Id), log JSON, log fitur ke logs/
 │   ├── sanitizeBody.js
 │   ├── securityHeaders.js
 │   └── validateChatInput.js
@@ -82,6 +84,7 @@ PAW-Project-Sepatuin/
 ├── scripts/
 │   ├── cek-db.js               # Cek koneksi database (npm run db:cek)
 │   ├── evaluasi-ai.js
+│   ├── load-test.js            # Uji beban HTTP (npm run test:load)
 │   └── simulasi-kuota-habis.js
 ├── seeders/
 │   ├── index.js                # Kumpulan seeder
@@ -91,6 +94,7 @@ PAW-Project-Sepatuin/
 │   ├── authService.js          # Validasi akun, hash password, JWT
 │   ├── geminiService.js        # Komunikasi ke Gemini API
 │   ├── komentarService.js      # Validasi & hak hapus komentar
+│   ├── metricsService.js       # Metrik performa (p50/p95/p99, 5xx, memori)
 │   ├── pesananService.js       # Validasi input pesanan
 │   ├── produkService.js        # Validasi produk + teks katalog
 │   └── telegramService.js      # Kirim pesan & notifikasi Telegram
@@ -100,7 +104,7 @@ PAW-Project-Sepatuin/
 │   ├── keamanan/
 │   ├── setup/
 │   └── unit/
-├── tugas/                      # Laporan tugas week11 sampai week14
+├── tugas/                      # Laporan tugas week11 sampai week15
 ├── utils/
 │   ├── appError.js             # Error dengan status HTTP (AppError)
 │   ├── formatRupiah.js
@@ -173,13 +177,20 @@ Tabel `kategori`, `produk`, `komentar`, `pesanan`, dan `users` dibuat otomatis s
 ## Menjalankan Pengujian
 
 ```bash
-npm test                  # semua tes
+npm test                  # semua tes (unit, integration, keamanan)
 npm run test:unit         # unit test
 npm run test:integration  # integration test
 npm run test:coverage     # code coverage
+npm run test:load         # uji beban HTTP (pastikan server sedang berjalan)
 ```
 
-Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas.md`](./tugas/week11-tugas.md). Laporan minggu berikutnya: [keamanan (week 12)](./tugas/week12-tugas.md), [evaluasi AI (week 13)](./tugas/week13-tugas.md), dan [integrasi Telegram (week 14)](./tugas/week14-tugas.md).
+Contoh menjalankan uji beban dengan konfigurasi kustom:
+
+```bash
+node scripts/load-test.js --target=http://localhost:3000 --requests=200 --concurrency=20 --endpoints=/health,/,/ready,/api/produk
+```
+
+Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas.md`](./tugas/week11-tugas.md). Laporan minggu berikutnya: [keamanan (week 12)](./tugas/week12-tugas.md), [evaluasi AI (week 13)](./tugas/week13-tugas.md), [integrasi Telegram (week 14)](./tugas/week14-tugas.md), serta [review kode, refactoring, monitoring & load testing (week 15)](./tugas/week15-tugas.md).
 
 ## Route Halaman & API
 
@@ -192,7 +203,10 @@ Hasil dokumentasi pengujian dan code coverage tersedia pada [`tugas/week11-tugas
 | POST   | `/api/auth/register`       | Membuat akun baru (role `user`)                             |
 | POST   | `/api/auth/login`          | Login, mengirim cookie `token` (JWT, httpOnly)              |
 | POST   | `/api/auth/logout`         | Logout dan menghapus cookie `token`                         |
+| GET    | `/health`                  | Memeriksa kesehatan proses aplikasi                         |
+| GET    | `/ready`                   | Memeriksa kesiapan aplikasi & koneksi database MySQL        |
 | GET    | `/api/status`              | Mengecek status server / API                                |
+| GET    | `/api/metrics`             | Ringkasan metrik performa (total request, p50/p95/p99, 5xx, memori) |
 | GET    | `/api/produk`              | Menampilkan seluruh data produk dari database               |
 | GET    | `/api/produk/search?q=`    | Mencari produk berdasarkan nama, label, ukuran, atau kategori |
 | GET    | `/api/produk/:id`          | Mengambil detail satu data produk berdasarkan ID            |
