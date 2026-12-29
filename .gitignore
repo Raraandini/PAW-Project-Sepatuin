@@ -1,3 +1,6 @@
+/middlewares/logChat.txt
+/middlewares/logProduk.txt
+/middlewares/logKomentar.txt
 /node_modules
 /coverage
 .env
