@@ -12,7 +12,8 @@
     "test": "vitest run --configLoader native",
     "test:unit": "vitest run tests/unit --configLoader native",
     "test:integration": "vitest run tests/integration --configLoader native",
-    "test:coverage": "vitest run --coverage --configLoader native"
+    "test:coverage": "vitest run --coverage --configLoader native",
+    "test:load": "node scripts/load-test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
