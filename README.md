@@ -33,13 +33,18 @@ PAW-Project-Sepatuin/
 ├── server.js                   # Entry point: inisialisasi database, admin, listen, bot
 ├── bot/
 │   ├── bot.js                  # Long polling Telegram
-│   └── commands.js             # Command /start, /stok, /pesanan
+│   └── commands/               # Command bot dipisah per file
+│       ├── index.js            # Router command & pengecekan admin
+│       ├── pesanan.js          # Command /pesanan
+│       ├── start.js            # Command /start
+│       └── stok.js             # Command /stok
 ├── config/
 │   ├── auth.js                 # Secret & masa berlaku JWT
 │   ├── config.js               # Konfigurasi aplikasi (port, nama, Chatbase)
 │   ├── db.js                   # Koneksi Sequelize ke MySQL
 │   ├── env.js                  # Memuat .env sekali untuk semua config
 │   ├── gemini.js               # Konfigurasi Gemini API
+│   ├── initDb.js               # Inisialisasi database & sinkronisasi tabel
 │   └── telegram.js             # Konfigurasi Telegram Bot
 ├── controllers/
 │   ├── authController.js
@@ -57,12 +62,15 @@ PAW-Project-Sepatuin/
 │   ├── securityHeaders.js
 │   └── validateChatInput.js
 ├── models/
-│   ├── db_model.js
-│   ├── komentarModel.js
-│   ├── pesananModel.js
-│   ├── produkModel.js
-│   ├── seedAdmin.js
-│   └── userModel.js
+│   ├── index.js                # Relasi & ekspor seluruh model Sequelize
+│   ├── kategori.js             # Definisi tabel kategori
+│   ├── komentar.js             # Definisi tabel komentar
+│   ├── komentarModel.js        # Query CRUD komentar
+│   ├── pesanan.js              # Definisi tabel pesanan
+│   ├── pesananModel.js         # Query & transaksi pesanan
+│   ├── produk.js               # Definisi tabel produk
+│   ├── produkModel.js          # Query CRUD produk
+│   └── userModel.js            # Definisi tabel users
 ├── public/
 │   ├── css/                    # auth.css, homepage.css, style.css
 │   └── js/                     # chatbase.js, footer.js, homepage.js, login.js, register.js
@@ -75,6 +83,10 @@ PAW-Project-Sepatuin/
 │   ├── cek-db.js               # Cek koneksi database (npm run db:cek)
 │   ├── evaluasi-ai.js
 │   └── simulasi-kuota-habis.js
+├── seeders/
+│   ├── index.js                # Kumpulan seeder
+│   ├── seedAdmin.js            # Seeder akun admin dari .env
+│   └── seedData.js             # Seeder data awal kategori & produk
 ├── services/
 │   ├── authService.js          # Validasi akun, hash password, JWT
 │   ├── geminiService.js        # Komunikasi ke Gemini API
@@ -108,20 +120,21 @@ PAW-Project-Sepatuin/
 └── vitest.config.js
 ```
 
-`server.js` adalah entry point: menyiapkan database (`initDatabase`), tabel user, akun admin (`ensureAdmin`), menjalankan `app.listen`, lalu menyalakan bot Telegram. `app.js` hanya merangkai aplikasi Express: view engine EJS, variabel view, middleware (`logger`, `securityHeaders`, `express.json()`, `express.urlencoded()`, `cookieParser`, `attachUser`, `express.static` untuk folder `public`), lalu mendaftarkan route auth, chat, API, halaman web, serta handler 404 & error.
+`server.js` adalah entry point: menyiapkan database (`config/initDb.js`), akun admin (`seeders/seedAdmin.js`), menjalankan `app.listen`, lalu menyalakan bot Telegram. `app.js` hanya merangkai aplikasi Express: view engine EJS, variabel view, middleware (`logger`, `securityHeaders`, `express.json()`, `express.urlencoded()`, `cookieParser`, `attachUser`, `express.static` untuk folder `public`), lalu mendaftarkan route auth, chat, API, halaman web, serta handler 404 & error.
 
 ## Arsitektur MVC
 
 | Layer | Lokasi | Tanggung jawab |
 | ----- | ------ | -------------- |
-| Model | `models/` | Definisi tabel Sequelize, query, transaksi stok, akses data |
-| View | `views/`, `public/` | Tampilan EJS + assets statis (CSS/JS dipisah dari view) |
+| Model | `models/` | Definisi tabel Sequelize per file, relasi (`models/index.js`), query, transaksi stok |
+| Seeder | `seeders/` | Pengisian data awal kategori, produk, dan akun admin |
+| View | `views/`, `public/` | Tampilan EJS + assets statis (CSS/JS dipisah ke `public/`) |
 | Controller | `controllers/`, `routes/` | Menerima request, memanggil Service/Model, mengirim response |
 | Service | `services/` | Logika bisnis: validasi, autentikasi, notifikasi Telegram, AI |
 | Middleware | `middlewares/` | Auth, sanitasi body, validasi chat, logging, keamanan, error handler |
-| Config & Utils | `config/`, `utils/` | Konfigurasi env, koneksi DB, helper bersama (`AppError`, response HTTP, format Rupiah) |
+| Config & Utils | `config/`, `utils/` | Konfigurasi env, koneksi & inisialisasi DB (`config/initDb.js`), helper bersama (`AppError`, response HTTP, format Rupiah) |
 
-Alur request: `routes` → `middlewares` → `controller` → `service`/`model` → response JSON atau render EJS. Data untuk JS halaman dikirim lewat `<script type="application/json">` (`#pageData`), bukan campuran logika server di dalam file JS.
+Alur request: `routes` → `middlewares` → `controller` → `service`/`model` → response JSON atau render EJS. Seluruh script client berada di `public/js/` dan data halaman dikirim lewat atribut `data-*` pada tag `<script src="...">`, tanpa inline script di dalam file EJS.
 
 ## Persiapan
 

@@ -1,7 +1,7 @@
 // Membuat / memastikan akun admin tersedia berdasarkan .env (ADMIN_EMAIL & ADMIN_PASSWORD).
 // Dipanggil saat server pertama kali start, sehingga tim tidak perlu insert manual ke database.
 const bcrypt = require('bcryptjs');
-const User = require('./userModel');
+const User = require('../models/userModel');
 
 async function ensureAdmin() {
   const email = String(process.env.ADMIN_EMAIL || '').toLowerCase().trim();

@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const app = require('../../app');
-const dbModel = require('../../models/db_model');
+const dbModel = require('../../models');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'sepatuin_super_secret_key_2026';
 

@@ -1,5 +1,6 @@
   (function () {
-    const pageData = JSON.parse(document.getElementById('pageData').textContent);
+    const scriptEl = document.currentScript;
+    const pageData = JSON.parse(scriptEl?.dataset.page || '{"user":null,"produk":[]}');
 
     const API = '/api/produk';
 

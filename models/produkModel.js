@@ -1,6 +1,6 @@
 // Model: operasi CRUD produk ke MySQL menggunakan Sequelize, mengembalikan objek JSON siap pakai
 const { Op } = require('sequelize');
-const { Produk, Kategori, sequelize } = require('./db_model');
+const { Produk, Kategori, sequelize } = require('./index');
 
 // Ubah ukuran menjadi array angka. Terima array atau string "39,40,41"
 function parseUkuran(ukuran) {

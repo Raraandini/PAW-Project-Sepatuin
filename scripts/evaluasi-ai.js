@@ -5,7 +5,8 @@
 const fs = require('fs');
 const path = require('path');
 const app = require('../app');
-const { initDatabase, sequelize } = require('../models/db_model');
+const { initDatabase } = require('../config/initDb');
+const sequelize = require('../config/db');
 const geminiConfig = require('../config/gemini');
 
 // Jeda antar request supaya tidak terkena batas request per menit

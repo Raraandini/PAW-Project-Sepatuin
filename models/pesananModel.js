@@ -1,5 +1,5 @@
 // Model: operasi pesanan ke MySQL. Stok dicek dan dikurangi dalam satu transaksi
-const { Pesanan, Produk, sequelize } = require('./db_model');
+const { Pesanan, Produk, sequelize } = require('./index');
 const AppError = require('../utils/appError');
 
 function buatError(statusCode, message) {

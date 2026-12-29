@@ -447,8 +447,9 @@
   </svg>
 </button>
 
-<script id="pageData" type="application/json"><%- JSON.stringify({ user: user ? { id: user.id, role: user.role } : null, produk }).replace(/</g, '\\u003c') %></script>
-
-<script src="/js/homepage.js"></script>
+<script
+  src="/js/homepage.js"
+  data-page="<%= JSON.stringify({ user: user ? { id: user.id, role: user.role } : null, produk }) %>"
+></script>
 
 <%- include('partials/footer') %>

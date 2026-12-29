@@ -1,5 +1,5 @@
 //  operasi komentar produk ke MySQL menggunakan Sequelize, mengembalikan objek JSON siap pakai
-const { Komentar, Produk } = require('./db_model');
+const { Komentar, Produk } = require('./index');
 
 // Konversi hasil model Sequelize menjadi format JSON aplikasi
 function formatRow(row) {

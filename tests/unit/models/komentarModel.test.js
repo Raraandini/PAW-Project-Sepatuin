@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const dbModel = require('../../../models/db_model');
+const dbModel = require('../../../models');
 const komentarModel = require('../../../models/komentarModel');
 
 describe('Unit Test: komentarModel', () => {

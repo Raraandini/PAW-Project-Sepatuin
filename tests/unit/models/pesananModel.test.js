@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const dbModel = require('../../../models/db_model');
+const dbModel = require('../../../models');
 const Pesanan = require('../../../models/pesananModel');
 
 const input = { userId: 3, namaPembeli: 'Budi', produkId: 1, ukuran: 42, jumlah: 2 };
