@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const sanitizeBody = require('../middlewares/sanitizeBody');
 const statusController = require('../controllers/statusController');
+const monitoringController = require('../controllers/monitoringController');
 const produkController = require('../controllers/produkController');
 const komentarController = require('../controllers/komentarController');
 const pesananController = require('../controllers/pesananController');
@@ -17,6 +18,7 @@ router.put('/produk/:id', requireAuth, requireAdmin, produkController.updateProd
 router.delete('/produk/:id', requireAuth, requireAdmin, produkController.deleteProduk);
 
 router.get('/status', statusController.getStatus);
+router.get('/metrics', monitoringController.getMetrics);
 
 router.get('/produk', produkController.getAllProduk);
 router.get('/produk/search', produkController.searchProduk);
